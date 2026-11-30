@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>AI 개발팀 오피스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root {
+    --ink: #3a2e2a; --paper: #fffaf0; --floor1: #f1dcb4; --floor2: #ebd2a4;
+    --px: 4px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: "Galmuri11", "Galmuri9", "DungGeunMo", ui-monospace, monospace;
+    background: #2b2433;
+    -webkit-font-smoothing: none;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }
+
+  /* ── 상단 ── */
+  .top {
+    background: var(--paper); border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 12px 14px;
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center;
+  }
+  .title { font-size: 22px; letter-spacing: 1px; }
+  .title b { color: #e0567a; }
+  .sub { font-size: 12px; color: #7a6a62; margin-top: 4px; }
+  .clock { text-align: right; }
+  .clock .date { font-size: 11px; color: #7a6a62; }
+  .clock .time { font-size: 30px; line-height: 1; }
+  .steps { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .stp {
+    font-size: 11px; padding: 4px 8px; border: 2px solid var(--ink); background: #eee5d6; color: #9a8b80;
+  }
+  .stp.done { background: #c9f0c9; color: #2b6b33; }
+  .stp.now { background: #ffd36b; color: var(--ink); animation: blink 1s steps(2) infinite; }
+  .chip {
+    margin-left: auto; font-size: 11px; padding: 4px 8px; border: 2px solid var(--ink); background: #fff;
+  }
+  .chip.live { background: #c9f0c9; } .chip.end { background: #ddd; }
+
+  .offline {
+    margin-top: 12px; background: #ffe1e1; border: var(--px) solid var(--ink); padding: 12px 14px;
+    font-size: 14px; line-height: 1.6; box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+  }
+  .offline[hidden] { display: none; }
+  .offline-title { font-size: 16px; margin-bottom: 4px; color: #b3261e; }
+  .offline a { display: inline-block; margin-top: 6px; color: #4a7bd8; }
+  .ask {
+    margin-top: 12px; background: #ffd36b; border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 12px 14px; display: none;
+  }
+  .ask.show { display: block; animation: pop .25s steps(3) 1; }
+  .ask-label { font-size: 11px; color: #7a5a10; margin-bottom: 4px; }
+  .ask-q { font-size: 16px; line-height: 1.45; margin-bottom: 10px; word-break: keep-all; }
+  .ask-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input {
+    flex: 1 1 220px; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px;
+    border: 3px solid var(--ink); background: #fffaf0; color: var(--ink); outline: none;
+  }
+  .ask input:focus { background: #fff; box-shadow: 0 0 0 3px #e0567a; }
+  .ask button {
+    font: inherit; font-size: 14px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+    border: 3px solid var(--ink); background: #fffaf0; color: var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  }
+  .ask button.main { background: #e0567a; color: #fff; }
+  .ask button:active { transform: translate(3px, 3px); box-shadow: none; }
+  .ask button:focus-visible { outline: 3px solid #4a7bd8; outline-offset: 2px; }
+  .ask button:disabled { opacity: .5; cursor: default; }
+  .ask-msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
+  .ask-msg.err { color: #b3261e; }
+
+  /* ── 사무실 바닥 ── */
+  .floor {
+    min-width: 0; margin-top: 14px; padding: 14px; border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.06) 46px 48px),
+      repeating-linear-gradient(0deg, var(--floor1) 0 22px, var(--floor2) 22px 24px);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .room {
+    position: relative; height: 230px; background: var(--bg);
+    border: var(--px) solid var(--ink); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 10px;
+    overflow: hidden;
+  }
+  .room::before { /* 벽 */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 54px;
+    background: rgba(255,255,255,.45); border-bottom: 3px solid rgba(0,0,0,.12);
+  }
+  .sign {
+    position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 12px;
+    background: var(--paper); border: 2px solid var(--ink); padding: 3px 7px;
+  }
+  .sign i { font-style: normal; display: inline-block; width: 8px; height: 8px; background: var(--c); margin-right: 5px; }
+  .prop { position: absolute; z-index: 1; image-rendering: pixelated; }
+
+  .bubble {
+    position: relative; z-index: 3; max-width: 88%; min-height: 34px; margin-bottom: 8px;
+    background: #fff; border: 3px solid var(--ink); padding: 5px 8px; font-size: 12px; line-height: 1.35;
+    text-align: center; word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 10px; height: 10px; margin-left: -5px;
+    background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
+  }
+  .bubble .sec { color: #9a8b80; }
+  .room.idle .bubble { color: #9a8b80; }
+  .room.error .bubble { background: #ffe1e1; color: #b3261e; }
+  .room.error .bubble::after { background: #ffe1e1; }
+  .room.done .bubble { background: #e3f8e3; color: #2b6b33; }
+  .room.done .bubble::after { background: #e3f8e3; }
+
+  .seat { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+  .bot { width: 72px; height: 78px; shape-rendering: crispEdges; display: block; }
+  .room.working .bot { animation: bob .5s steps(2) infinite; }
+  .room.done .bot { animation: hop 1.2s steps(3) 1; }
+  .desk { position: relative; width: 124px; height: 22px; margin-top: -22px; background: #b07a4a; border: 3px solid var(--ink); }
+  .desk::after { content: ""; position: absolute; left: 6px; right: 6px; top: 100%; height: 10px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+  .monitor {
+    position: absolute; left: -2px; top: -26px; width: 34px; height: 24px;
+    background: #3d4450; border: 3px solid var(--ink);
+  }
+  .monitor::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 6px; height: 5px; margin-left: -3px; background: var(--ink); }
+  .room.working .monitor { background: var(--c); animation: flicker .35s steps(2) infinite; }
+  .room.working .monitor::before {
+    content: ""; position: absolute; left: 3px; right: 3px; top: 4px; height: 2px; background: rgba(255,255,255,.8);
+    box-shadow: 0 5px 0 rgba(255,255,255,.6), 0 10px 0 rgba(255,255,255,.4);
+  }
+  .plate {
+    margin-top: 16px; font-size: 11px; background: var(--paper); border: 2px solid var(--ink); padding: 2px 8px;
+  }
+  .zzz { position: absolute; z-index: 3; top: 96px; right: 22%; font-size: 13px; color: #8a7d74; display: none; animation: float 2s steps(4) infinite; }
+  .room.idle .zzz { display: block; }
+  .room.lounge .zzz { display: none; }
+
+  /* ── 업무 일지 ── */
+  .bottom { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+  .panel { background: #1f1b24; color: #e8e0d8; border: var(--px) solid var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 10px 12px; }
+  .panel h3 { margin: 0 0 8px; font-size: 13px; font-weight: normal; color: #ffd36b; }
+  .log { font-size: 12px; line-height: 1.7; min-height: 150px; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .t { color: #8b8296; margin-right: 6px; }
+  .lv-ok { color: #7ee08f; } .lv-info { color: #7fd6ea; } .lv-warn { color: #ffd36b; } .lv-error { color: #ff8a8a; }
+  .result { font-size: 13px; line-height: 2; }
+  .result .big { font-size: 18px; }
+  .dl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dl[hidden] { display: none; }
+  .dl button {
+    font: inherit; font-size: 14px; min-height: 44px; padding: 8px 12px; cursor: pointer;
+    border: 3px solid #fffaf0; background: #3fa45b; color: #fff; box-shadow: 3px 3px 0 #000;
+  }
+  .dl button.sub { background: transparent; }
+  .dl button:active { transform: translate(3px, 3px); box-shadow: none; }
+  .dl button:disabled { opacity: .5; }
+  .dlmsg { font-size: 12px; color: #c9c0d4; margin-top: 6px; line-height: 1.5; word-break: break-all; }
+  .pass { color: #7ee08f; } .fail { color: #ff8a8a; } .skip { color: #ffd36b; } .wait { color: #8b8296; }
+
+  @keyframes pop { 0% { transform: scale(.96); } 100% { transform: scale(1); } }
+  @keyframes blink { 50% { opacity: .55; } }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  @keyframes hop { 33% { transform: translateY(-8px); } 66% { transform: translateY(-2px); } }
+  @keyframes flicker { 50% { filter: brightness(1.25); } }
+  @keyframes float { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 10px; }
+    .floor { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+    .room { height: 262px; }
+    .prop.p0 { transform: scale(.7); transform-origin: top right; }
+    .prop.p1 { transform: scale(.7); transform-origin: bottom left; }
+    .sign { font-size: 11px; padding: 2px 5px; }
+    .room::before { height: 40px; }
+    .bot { width: 64px; height: 69px; }
+    .desk { width: 108px; }
+    .zzz { top: auto; bottom: 118px; right: 6px; }
+    .room.lounge .plate { display: none; }
+    .room.lounge .bubble { margin-bottom: 70px; }
+    .zzz { bottom: 104px; }
+    .bottom { grid-template-columns: minmax(0, 1fr); }
+    .title { font-size: 18px; }
+    .clock .time { font-size: 24px; }
+    .bubble { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="title"><b>■</b> AI 개발팀 오피스</div>
+      <div class="sub" id="sub">AI 직원 5명 + 업로드 로봇 1대 · 토큰 비용 0원</div>
+    </div>
+    <div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="offline" id="offline" hidden>
+    <div class="offline-title">🔌 프로그램과 연결되지 않았어요</div>
+    <div id="offlineText"></div>
+    <a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a>
+  </div>
+  <div class="ask" id="ask" role="region" aria-label="입력창">
+    <div class="ask-label" id="askLabel">⌨ 입력창</div>
+    <div class="ask-q" id="askQ"></div>
+    <div class="ask-row" id="askRow"></div>
+    <div class="ask-msg" id="askMsg"></div>
+  </div>
+
+  <div class="floor" id="floor"></div>
+
+  <div class="bottom">
+    <div class="panel"><h3>▶ 업무 일지</h3><div class="log" id="log"></div></div>
+    <div class="panel"><h3>▶ 오늘의 결과</h3><div class="result" id="result"></div>
+      <div class="dl" id="dl" hidden>
+        <button type="button" id="viewBtn" hidden>🌐 결과 보기</button>
+        <button type="button" id="dlBtn">⬇ 결과물 다운로드 (.zip)</button>
+        <button type="button" id="openBtn" class="sub">📁 폴더 열기</button>
+      </div>
+      <div class="dlmsg" id="dlMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = ["기획·설계", "개발", "테스트", "보안 검토", "디자인", "깃허브 업로드"];
+const ROOMS = [
+  { name: "기획·설계 팀", room: "기획·설계실", plate: "PLAN-01", c: "#4a7bd8", bg: "#dbe7ff", props: ["board", "shelf"] },
+  { name: "개발 팀",     room: "개발실",     plate: "DEV-02",  c: "#3fa45b", bg: "#d9f2dc", props: ["plant", "shelf"] },
+  { name: "테스트 팀",   room: "테스트실",   plate: "TEST-03", c: "#d9a21b", bg: "#fff1c9", props: ["clock", "plant"] },
+  { name: "보안 팀",     room: "보안실",     plate: "SEC-04",  c: "#8a5bd8", bg: "#eadcff", props: ["safe", "plant"] },
+  { name: "디자인 팀",   room: "디자인실",   plate: "DSGN-05", c: "#e0567a", bg: "#ffe3ec", props: ["easel", "palette"] },
+  { name: "깃허브 팀",   room: "배송실",     plate: "GIT-06",  c: "#5b6270", bg: "#e4e4e8", props: ["box", "box2"] },
+];
+
+/* ── 픽셀 그림 (문자 한 개 = 픽셀 한 칸) ── */
+const BOT = [
+  ".....aa.....",
+  ".....kk.....",
+  "..kkkkkkkk..",
+  ".khhhhhhhhk.",
+  ".khsssssshk.",
+  ".khsesseshk.",
+  ".khsssssshk.",
+  ".khhhhhhhhk.",
+  "..kkkkkkkk..",
+  ".kbbbbbbbbk.",
+  "kbbbwwwwbbbk",
+  ".kbbbbbbbbk.",
+  "..kk....kk..",
+];
+const PROPS = {
+  plant: { w: 7, rows: [".gg.gg.", "ggggggg", ".ggGgg.", "..gGg..", ".ppppp.", ".ppppp.", "..ppp.."],
+           pal: { g: "#5cb85c", G: "#3d8b3d", p: "#c0703f" } },
+  shelf: { w: 8, rows: ["kkkkkkkk", "kRbYgRbk", "kRbYgRbk", "kkkkkkkk", "kgYRbbYk", "kgYRbbYk", "kkkkkkkk"],
+           pal: { k: "#6b4a32", R: "#d9534f", b: "#4a7bd8", Y: "#f0c040", g: "#5cb85c" } },
+  board: { w: 9, rows: ["kkkkkkkkk", "kwwwwwwwk", "kwbbwRRwk", "kwwwwwwwk", "kwRwbbbwk", "kwwwwwwwk", "kkkkkkkkk", "..k...k.."],
+           pal: { k: "#555", w: "#fff", b: "#4a7bd8", R: "#e0567a" } },
+  clock: { w: 7, rows: [".kkkkk.", "kwwkwwk", "kwwkwwk", "kwwkkwk", "kwwwwwk", ".kkkkk."], pal: { k: "#3a2e2a", w: "#fff" } },
+  safe:  { w: 7, rows: ["kkkkkkk", "kgggggk", "kgkkkgk", "kgkykgk", "kgkkkgk", "kgggggk", "kkkkkkk"],
+           pal: { k: "#3a2e2a", g: "#9aa3ad", y: "#f0c040" } },
+  box:   { w: 7, rows: ["kkkkkkk", "kbbybbk", "kbbybbk", "kkkkkkk", "kbbbbbk", "kbbbbbk", "kkkkkkk"], pal: { k: "#6b4a32", b: "#d9a066", y: "#f0e0a0" } },
+  box2:  { w: 6, rows: ["kkkkkk", "kbbybk", "kkkkkk", "kbbbbk", "kkkkkk"], pal: { k: "#6b4a32", b: "#d9a066", y: "#f0e0a0" } },
+  coffee:{ w: 6, rows: ["kkkkkk", "kRRRRk", "kkwwkk", "k.ww.k", "kkkkkk", "kkkkkk"], pal: { k: "#3a2e2a", R: "#e0567a", w: "#fff" } },
+  easel: { w: 7, rows: ["kkkkkkk", "kwwPwwk", "kwPPPwk", "kwwYwwk", "kkkkkkk", ".k...k.", "k.....k"],
+           pal: { k: "#6b4a32", w: "#fff", P: "#e0567a", Y: "#f0c040" } },
+  palette: { w: 8, rows: ["..kkkk..", ".kRwwYk.", "kwwwwwBk", "kGwkkwwk", ".kwwwwk.", "..kkkk.."],
+           pal: { k: "#6b4a32", w: "#f3d9a4", R: "#e0567a", Y: "#f0c040", B: "#4a7bd8", G: "#5cb85c" } },
+  sofa:  { w: 12, rows: ["..pppppppp..", ".pPPPPPPPPp.", "ppPPPPPPPPpp", "pppppppppppp", ".k........k."], pal: { p: "#e0567a", P: "#f08aa5", k: "#3a2e2a" } },
+};
+
+function pixels(rows, pal) {
+  let out = "";
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== "." && pal[ch]) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`;
+  }));
+  return out;
+}
+function botSvg(color, state) {
+  const eye = { working: "#7cffea", done: "#9bff9b", error: "#ff5a5a" }[state] || "#6c7480";
+  const pal = { a: color, k: "#3a2e2a", h: "#f4f1ea", s: "#2c3340", e: eye, b: color, w: "#fff6d5" };
+  return `<svg class="bot" viewBox="0 0 12 13">${pixels(BOT, pal)}</svg>`;
+}
+function propSvg(name, scale) {
+  const p = PROPS[name];
+  return `<svg width="${p.w * scale}" height="${p.rows.length * scale}" viewBox="0 0 ${p.w} ${p.rows.length}" shape-rendering="crispEdges">${pixels(p.rows, p.pal)}</svg>`;
+}
+const PROP_POS = [
+  "right:10px; top:10px;",
+  "left:10px; bottom:14px;",
+];
+
+/* ── 방 만들기 ── */
+const floor = document.getElementById("floor");
+ROOMS.forEach((r, i) => {
+  const el = document.createElement("div");
+  el.className = r.name ? "room idle" : "room lounge";
+  el.id = "room" + i;
+  el.style.setProperty("--c", r.c);
+  el.style.setProperty("--bg", r.bg);
+  const props = r.props.map((p, j) => `<div class="prop p${j}" style="${PROP_POS[j]}">${propSvg(p, p === "sofa" ? 6 : 5)}</div>`).join("");
+  el.innerHTML = `
+    <div class="sign"><i></i>${r.room}</div>${props}
+    <div class="zzz">Z z z</div>
+    ${r.name ? `<div class="bubble"></div><div class="seat"><div class="botbox"></div><div class="desk"><div class="monitor"></div></div></div><div class="plate">${r.plate}</div>`
+             : `<div class="bubble" style="color:#9a8b80">일 끝나면 여기서 쉬어요</div><div class="plate">커피 무료</div>`}`;
+  floor.appendChild(el);
+});
+
+/* ── 화면 그리기 ── */
+let lastBotState = {};
+function render(s) {
+  const now = s.now || Date.now() / 1000;
+  document.getElementById("sub").textContent =
+    (s.project ? `프로젝트: ${s.project} · ` : "") + (s.model ? `모델: ${s.model} · ` : "") + "토큰 비용 0원";
+
+  const chip = mode === "connecting" ? ["end", "연결 안 됨"] : mode === "lost" ? ["end", "프로그램 종료"]
+             : s.running ? ["live", "근무 중"] : ["end", "업무 종료"];
+  document.getElementById("steps").innerHTML =
+    STEPS.map((n, i) => {
+      const k = i + 1 < s.step || (s.summary && i + 1 <= s.step) ? "done" : i + 1 === s.step ? "now" : "";
+      return `<span class="stp ${k}">${k === "done" ? "✔" : i + 1} ${n}</span>`;
+    }).join("") + `<span class="chip ${chip[0]}">● ${chip[1]}</span>`;
+
+  renderAsk(s.waiting);
+
+  ROOMS.forEach((r, i) => {
+    if (!r.name) return;
+    const el = document.getElementById("room" + i);
+    const t = (s.teams || {})[r.name] || { state: "idle" };
+    const state = t.state || "idle";
+    el.className = "room " + state;
+    if (lastBotState[i] !== state) {
+      el.querySelector(".botbox").innerHTML = botSvg(r.c, state);
+      lastBotState[i] = state;
+    }
+    const b = el.querySelector(".bubble");
+    if (state === "working") {
+      const sec = Math.max(0, Math.floor(now - (t.since || now)));
+      b.innerHTML = "";
+      b.append(document.createTextNode((t.task || "작업") + " "));
+      const span = document.createElement("span");
+      span.className = "sec"; span.textContent = sec + "초";
+      b.append(span);
+    } else if (state === "done") {
+      b.textContent = "완료! " + (t.task || "") + (t.last != null ? ` (${t.last}초)` : "");
+    } else if (state === "error") {
+      b.textContent = "앗, 문제 발생! " + (t.task || "");
+    } else {
+      b.textContent = "대기 중...";
+    }
+  });
+
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  const icon = { ok: "✔", info: "•", warn: "⚠", error: "✖" };
+  (s.log || []).slice(-8).forEach(l => {
+    const d = document.createElement("div");
+    const t = document.createElement("span"); t.className = "t"; t.textContent = l.t;
+    const m = document.createElement("span"); m.className = "lv-" + l.level; m.textContent = (icon[l.level] || "•") + " " + l.msg;
+    d.append(t, m); log.append(d);
+  });
+  if (!(s.log || []).length) log.innerHTML = '<div class="t">아직 기록이 없어요.</div>';
+
+  const res = s.summary;
+  const cls = v => v === "PASS" ? "pass" : v === "FAIL" ? "fail" : v ? "skip" : "wait";
+  const word = v => ({ PASS: "통과", FAIL: "실패", SKIPPED: "건너뜀", UNKNOWN: "판정 없음" }[v] || "진행 중");
+  const done = res || s.running === false;
+  document.getElementById("dl").hidden = !(done && s.download && mode === "live");
+  document.getElementById("viewBtn").hidden = !(s.kind === "web" && s.preview);
+  previewUrl = s.preview || "";
+  handleSmoke(s.smoke, s.preview);
+  if (s.result_path && !dlMsgSet) document.getElementById("dlMsg").textContent = "저장 위치: " + s.result_path;
+  document.getElementById("result").innerHTML =
+    `<div>🧪 테스트 <span class="${cls(res && res.test)}">${word(res && res.test)}</span></div>` +
+    `<div>🔒 보안 <span class="${cls(res && res.security)}">${word(res && res.security)}</span></div>` +
+    `<div class="big">${res ? (res.test === "PASS" && res.security === "PASS" ? '<span class="pass">오늘도 퇴근 성공 ✨</span>' : '<span class="skip">확인이 필요해요</span>') : '<span class="wait">야근 중...</span>'}</div>`;
+}
+
+function tickClock() {
+  const d = new Date();
+  const days = "일월화수목금토";
+  document.getElementById("date").textContent =
+    `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  document.getElementById("time").textContent =
+    `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+
+/* ── 결과 웹사이트: 보기 + 브라우저 실행 검사 ── */
+let previewUrl = "", smokeId = null, smokeFrame = null;
+document.getElementById("viewBtn").onclick = () => { if (previewUrl) window.open(previewUrl + "index.html", "_blank"); };
+function handleSmoke(req, base) {
+  if (!req || !base || req.id === smokeId) return;
+  smokeId = req.id;
+  if (smokeFrame) smokeFrame.remove();
+  // 결과 사이트를 숨은 창에 띄움. sandbox 로 막아서 사이트 코드가 이 화면을 건드리지 못하게 함
+  smokeFrame = document.createElement("iframe");
+  smokeFrame.setAttribute("sandbox", "allow-scripts");
+  smokeFrame.style.cssText = "position:fixed;left:-3000px;top:0;width:1024px;height:768px;border:0;";
+  smokeFrame.src = base + "index.html?smoke=" + req.id;
+  document.body.append(smokeFrame);
+}
+window.addEventListener("message", async e => {
+  const d = e.data;
+  if (!smokeFrame || e.source !== smokeFrame.contentWindow || !d || d.__smoke !== smokeId) return;
+  const result = {
+    errors: Array.isArray(d.errors) ? d.errors.slice(0, 20).map(String) : [],
+    title: String(d.title || "").slice(0, 100), text: Number(d.text) || 0, clicked: Number(d.clicked) || 0,
+    forms: Number(d.forms) || 0, noChange: Array.isArray(d.noChange) ? d.noChange.slice(0, 5).map(String) : [],
+  };
+  smokeFrame.remove(); smokeFrame = null;
+  try {
+    await fetch("smoke", { method: "POST", headers: { "Content-Type": "application/json", "X-Token": TOKEN },
+                           body: JSON.stringify({ id: d.__smoke, result }) });
+  } catch (_) {}
+});
+
+/* ── 결과물 다운로드 / 폴더 열기 ── */
+let dlMsgSet = false;
+function dlSay(t) { dlMsgSet = true; document.getElementById("dlMsg").textContent = t; }
+document.getElementById("dlBtn").onclick = async e => {
+  const b = e.currentTarget; b.disabled = true; dlSay("압축하는 중...");
+  try {
+    const r = await fetch("download", { method: "POST", headers: { "X-Token": TOKEN } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+    const blob = await r.blob();
+    const name = decodeURIComponent((r.headers.get("Content-Disposition") || "").split("''")[1] || "result.zip");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    dlSay("다운로드 폴더에 " + name + " 를 저장했어요.");
+  } catch (err) { dlSay("다운로드하지 못했어요: " + err.message); }
+  b.disabled = false;
+};
+document.getElementById("openBtn").onclick = async () => {
+  try {
+    const r = await fetch("open-folder", { method: "POST", headers: { "X-Token": TOKEN } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+    dlSay("결과물 폴더를 열었어요.");
+  } catch (err) { dlSay("폴더를 열지 못했어요: " + err.message); }
+};
+
+/* ── 입력창 ── */
+const TOKEN = document.querySelector('meta[name="token"]').content;
+let shownAsk = null;
+function renderAsk(w) {
+  const box = document.getElementById("ask");
+  if (!w) { box.classList.remove("show"); shownAsk = null; return; }
+  const key = w.id + ":" + w.kind;
+  if (key === shownAsk) return;           // 같은 질문이면 다시 그리지 않음 (입력 중인 글자 보호)
+  shownAsk = key;
+  box.classList.add("show");
+  document.getElementById("askLabel").textContent =
+    "⌨ 입력창 · AI 직원들이 기다리고 있어요";
+  document.getElementById("askQ").textContent = w.text;   // AI가 쓴 글이라 textContent 로만 넣음
+  const row = document.getElementById("askRow");
+  const msg = document.getElementById("askMsg");
+  row.innerHTML = ""; msg.textContent = ""; msg.className = "ask-msg";
+  const btn = (label, value, main) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; if (main) b.className = "main";
+    b.onclick = () => send(w, value());
+    row.append(b); return b;
+  };
+  if (w.kind === "terminal") {
+    msg.textContent = "터미널 창에서 입력해 주세요.";
+  } else if (w.kind === "yesno") {
+    btn("예", () => "y", true); btn("아니요", () => "n");
+  } else if (w.kind === "choice") {
+    (w.options || []).forEach((o, i) => btn(`${i + 1}) ${o}`, () => String(i + 1), i === 0));
+  } else {
+    const inp = document.createElement("input");
+    inp.id = "askIn"; inp.maxLength = 500; inp.autocomplete = "off";
+    inp.placeholder = w.kind === "optional" ? "답을 적어 주세요" : "여기에 적고 Enter";
+    inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) send(w, inp.value); };
+    inp.oninput = () => { msg.textContent = ""; };
+    row.append(inp);
+    btn("보내기", () => inp.value, true);
+    if (w.kind === "optional") btn("알아서 정해줘", () => "");
+    setTimeout(() => inp.focus(), 50);
+  }
+}
+async function send(w, value) {
+  const msg = document.getElementById("askMsg");
+  value = (value || "").trim();
+  if (w.kind === "text" && !value) { msg.textContent = "내용을 적어 주세요."; msg.className = "ask-msg err"; return; }
+  const controls = document.querySelectorAll("#askRow button, #askRow input");
+  controls.forEach(c => c.disabled = true);
+  msg.className = "ask-msg"; msg.textContent = "보내는 중...";
+  try {
+    const r = await fetch("answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Token": TOKEN },
+      body: JSON.stringify({ id: w.id, value }),
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+    msg.textContent = "보냈어요! 직원들이 일을 시작해요.";
+  } catch (e) {
+    controls.forEach(c => c.disabled = false);
+    msg.className = "ask-msg err"; msg.textContent = "보내지 못했어요: " + e.message;
+  }
+}
+
+/* ── 실제 진행 상황 받아오기 (연결 안 되면 안내하고 계속 다시 시도) ── */
+let mode = "connecting";      // connecting → live → lost(프로그램 종료)
+let lastLive = null;
+const EMPTY = { running: true, step: 0, teams: {}, log: [], waiting: null, summary: null };
+function showOffline(kind) {
+  const box = document.getElementById("offline");
+  if (!kind) { box.hidden = true; return; }
+  box.hidden = false;
+  const t = document.getElementById("offlineText");
+  if (location.protocol === "file:") {
+    t.textContent = "이 파일을 직접 열면 프로그램과 연결되지 않아요. 바탕화면의 AI Dev Team 아이콘(또는 start.bat)을 실행하면 사무실 화면이 자동으로 열려요. 이미 실행 중이면 아래 주소로 들어가세요.";
+  } else if (kind === "lost") {
+    t.textContent = "프로그램이 종료됐어요. 다시 실행하면 이 화면이 자동으로 연결돼요.";
+  } else {
+    t.textContent = "프로그램과 연결하는 중이에요... 바탕화면의 AI Dev Team 아이콘(또는 start.bat)이 실행 중인지 확인해 주세요.";
+  }
+}
+async function poll() {
+  try {
+    const r = await fetch("status", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    if (typeof s.step !== "number") throw new Error("bad");
+    if (mode === "lost") { location.reload(); return; }  // 프로그램을 새로 켰으면 새 화면으로
+    mode = "live"; lastLive = s;
+    showOffline(null);
+    render(s);
+  } catch (e) {
+    if (mode === "live") mode = "lost";
+    showOffline(mode === "lost" ? "lost" : "connecting");
+    render(lastLive ? { ...lastLive, waiting: null } : EMPTY);
+  }
+  if (location.protocol !== "file:") setTimeout(poll, mode === "live" ? 700 : 2000);
+}
+poll();
+</script>
+</body>
+</html>

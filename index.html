@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 개발팀 오피스</title>
+<meta name="theme-color" content="#2b2433">
+<meta name="description" content="AI 직원들이 웹사이트를 기획·개발·테스트·보안·디자인까지 해주는 픽셀 사무실">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 개발팀">
+<style>
+  :root {
+    --ink: #3a2e2a; --paper: #fffaf0; --floor1: #f1dcb4; --floor2: #ebd2a4;
+    --px: 4px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: "Galmuri11", "Galmuri9", "DungGeunMo", ui-monospace, monospace;
+    background: #2b2433;
+    -webkit-font-smoothing: none;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }
+
+  /* ── 상단 ── */
+  .top {
+    background: var(--paper); border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 12px 14px;
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center;
+  }
+  .title { font-size: 22px; letter-spacing: 1px; }
+  .title b { color: #e0567a; }
+  .sub { font-size: 12px; color: #7a6a62; margin-top: 4px; }
+  .clock { text-align: right; }
+  .clock .date { font-size: 11px; color: #7a6a62; }
+  .clock .time { font-size: 30px; line-height: 1; }
+  .steps { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .stp {
+    font-size: 11px; padding: 4px 8px; border: 2px solid var(--ink); background: #eee5d6; color: #9a8b80;
+  }
+  .stp.done { background: #c9f0c9; color: #2b6b33; }
+  .stp.now { background: #ffd36b; color: var(--ink); animation: blink 1s steps(2) infinite; }
+  .chip {
+    margin-left: auto; font-size: 11px; padding: 4px 8px; border: 2px solid var(--ink); background: #fff;
+  }
+  .chip.live { background: #c9f0c9; } .chip.end { background: #ddd; }
+
+  .usage { font-size: 11px; color: #7a6a62; margin-top: 2px; }
+  .gear { margin-top: 6px; font: inherit; font-size: 12px; padding: 6px 10px; min-height: 36px; border: 2px solid var(--ink); background: #fffaf0; cursor: pointer; }
+  .settings { margin-top: 12px; background: #fffaf0; border: var(--px) solid var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 14px; }
+  .settings[hidden] { display: none; }
+  .settings-title { font-size: 17px; margin-bottom: 6px; }
+  .settings-note { font-size: 12px; line-height: 1.6; color: #5a4a42; margin: 6px 0 10px; }
+  .settings label { display: block; font-size: 12px; margin: 10px 0 4px; }
+  .settings label.check { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  .settings .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .settings input[type=password], .settings input[type=text], .settings select {
+    flex: 1 1 200px; min-width: 0; font: inherit; font-size: 16px; padding: 10px; border: 3px solid var(--ink); background: #fff; color: var(--ink); }
+  .settings button { font: inherit; font-size: 14px; min-height: 44px; padding: 8px 14px; border: 3px solid var(--ink); background: #fffaf0; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .settings button.main { background: #e0567a; color: #fff; }
+  .settings-msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
+  .settings-msg.err { color: #b3261e; }
+  .offline {
+    margin-top: 12px; background: #ffe1e1; border: var(--px) solid var(--ink); padding: 12px 14px;
+    font-size: 14px; line-height: 1.6; box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+  }
+  .offline[hidden] { display: none; }
+  .offline-title { font-size: 16px; margin-bottom: 4px; color: #b3261e; }
+  .offline a { display: inline-block; margin-top: 6px; color: #4a7bd8; }
+  .ask {
+    margin-top: 12px; background: #ffd36b; border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 12px 14px; display: none;
+  }
+  .ask.show { display: block; animation: pop .25s steps(3) 1; }
+  .ask-label { font-size: 11px; color: #7a5a10; margin-bottom: 4px; }
+  .ask-q { font-size: 16px; line-height: 1.45; margin-bottom: 10px; word-break: keep-all; }
+  .ask-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input {
+    flex: 1 1 220px; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px;
+    border: 3px solid var(--ink); background: #fffaf0; color: var(--ink); outline: none;
+  }
+  .ask input:focus { background: #fff; box-shadow: 0 0 0 3px #e0567a; }
+  .ask button {
+    font: inherit; font-size: 14px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+    border: 3px solid var(--ink); background: #fffaf0; color: var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  }
+  .ask button.main { background: #e0567a; color: #fff; }
+  .ask button:active { transform: translate(3px, 3px); box-shadow: none; }
+  .ask button:focus-visible { outline: 3px solid #4a7bd8; outline-offset: 2px; }
+  .ask button:disabled { opacity: .5; cursor: default; }
+  .ask-msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
+  .ask-msg.err { color: #b3261e; }
+
+  /* ── 사무실 바닥 ── */
+  .floor {
+    min-width: 0; margin-top: 14px; padding: 14px; border: var(--px) solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.06) 46px 48px),
+      repeating-linear-gradient(0deg, var(--floor1) 0 22px, var(--floor2) 22px 24px);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  }
+  .room {
+    position: relative; height: 230px; background: var(--bg);
+    border: var(--px) solid var(--ink); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 10px;
+    overflow: hidden;
+  }
+  .room::before { /* 벽 */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 54px;
+    background: rgba(255,255,255,.45); border-bottom: 3px solid rgba(0,0,0,.12);
+  }
+  .sign {
+    position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 12px;
+    background: var(--paper); border: 2px solid var(--ink); padding: 3px 7px;
+  }
+  .sign i { font-style: normal; display: inline-block; width: 8px; height: 8px; background: var(--c); margin-right: 5px; }
+  .prop { position: absolute; z-index: 1; image-rendering: pixelated; }
+
+  .bubble {
+    position: relative; z-index: 3; max-width: 88%; min-height: 34px; margin-bottom: 8px;
+    background: #fff; border: 3px solid var(--ink); padding: 5px 8px; font-size: 12px; line-height: 1.35;
+    text-align: center; word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 10px; height: 10px; margin-left: -5px;
+    background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
+  }
+  .bubble .sec { color: #9a8b80; }
+  .room.idle .bubble { color: #9a8b80; }
+  .room.error .bubble { background: #ffe1e1; color: #b3261e; }
+  .room.error .bubble::after { background: #ffe1e1; }
+  .room.done .bubble { background: #e3f8e3; color: #2b6b33; }
+  .room.done .bubble::after { background: #e3f8e3; }
+
+  .seat { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+  .bot { width: 72px; height: 78px; shape-rendering: crispEdges; display: block; }
+  .room.working .bot { animation: bob .5s steps(2) infinite; }
+  .room.done .bot { animation: hop 1.2s steps(3) 1; }
+  .desk { position: relative; width: 124px; height: 22px; margin-top: -22px; background: #b07a4a; border: 3px solid var(--ink); }
+  .desk::after { content: ""; position: absolute; left: 6px; right: 6px; top: 100%; height: 10px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+  .monitor {
+    position: absolute; left: -2px; top: -26px; width: 34px; height: 24px;
+    background: #3d4450; border: 3px solid var(--ink);
+  }
+  .monitor::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 6px; height: 5px; margin-left: -3px; background: var(--ink); }
+  .room.working .monitor { background: var(--c); animation: flicker .35s steps(2) infinite; }
+  .room.working .monitor::before {
+    content: ""; position: absolute; left: 3px; right: 3px; top: 4px; height: 2px; background: rgba(255,255,255,.8);
+    box-shadow: 0 5px 0 rgba(255,255,255,.6), 0 10px 0 rgba(255,255,255,.4);
+  }
+  .plate {
+    margin-top: 16px; font-size: 11px; background: var(--paper); border: 2px solid var(--ink); padding: 2px 8px;
+  }
+  .zzz { position: absolute; z-index: 3; top: 96px; right: 22%; font-size: 13px; color: #8a7d74; display: none; animation: float 2s steps(4) infinite; }
+  .room.idle .zzz { display: block; }
+  .room.lounge .zzz { display: none; }
+
+  /* ── 업무 일지 ── */
+  .bottom { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+  .panel { background: #1f1b24; color: #e8e0d8; border: var(--px) solid var(--ink); box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 10px 12px; }
+  .panel h3 { margin: 0 0 8px; font-size: 13px; font-weight: normal; color: #ffd36b; }
+  .log { font-size: 12px; line-height: 1.7; min-height: 150px; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .t { color: #8b8296; margin-right: 6px; }
+  .lv-ok { color: #7ee08f; } .lv-info { color: #7fd6ea; } .lv-warn { color: #ffd36b; } .lv-error { color: #ff8a8a; }
+  .result { font-size: 13px; line-height: 2; }
+  .result .big { font-size: 18px; }
+  .dl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dl[hidden] { display: none; }
+  .dl button {
+    font: inherit; font-size: 14px; min-height: 44px; padding: 8px 12px; cursor: pointer;
+    border: 3px solid #fffaf0; background: #3fa45b; color: #fff; box-shadow: 3px 3px 0 #000;
+  }
+  .dl button.sub { background: transparent; }
+  .dl button:active { transform: translate(3px, 3px); box-shadow: none; }
+  .dl button:disabled { opacity: .5; }
+  .dlmsg { font-size: 12px; color: #c9c0d4; margin-top: 6px; line-height: 1.5; word-break: break-all; }
+  .pass { color: #7ee08f; } .fail { color: #ff8a8a; } .skip { color: #ffd36b; } .wait { color: #8b8296; }
+
+  .files-panel, .preview-panel { margin-top: 14px; }
+  .preview-panel[hidden] { display: none; }
+  #previewFrame { width: 100%; height: 560px; border: 3px solid #5a5066; background: #fff; display: block; }
+  .hint { color: #8b8296; font-size: 12px; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; }
+  .files button {
+    font: inherit; font-size: 12px; padding: 6px 10px; min-height: 36px; cursor: pointer;
+    background: #2e2836; color: #e8e0d8; border: 2px solid #5a5066;
+  }
+  .files button:hover { border-color: #ffd36b; }
+  .viewer { margin-top: 10px; border: 2px solid #5a5066; }
+  .viewer[hidden] { display: none; }
+  .viewer-name { background: #5a5066; color: #fff; font-size: 12px; padding: 4px 8px; }
+  .viewer pre { margin: 0; padding: 10px; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre; }
+  .dl button[hidden] { display: none; }
+  @keyframes pop { 0% { transform: scale(.96); } 100% { transform: scale(1); } }
+  @keyframes blink { 50% { opacity: .55; } }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  @keyframes hop { 33% { transform: translateY(-8px); } 66% { transform: translateY(-2px); } }
+  @keyframes flicker { 50% { filter: brightness(1.25); } }
+  @keyframes float { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 10px; }
+    .floor { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+    .room { height: 262px; }
+    .prop.p0 { transform: scale(.7); transform-origin: top right; }
+    .prop.p1 { transform: scale(.7); transform-origin: bottom left; }
+    .sign { font-size: 11px; padding: 2px 5px; }
+    .room::before { height: 40px; }
+    .bot { width: 64px; height: 69px; }
+    .desk { width: 108px; }
+    .zzz { top: auto; bottom: 118px; right: 6px; }
+    .room.lounge .plate { display: none; }
+    .room.lounge .bubble { margin-bottom: 70px; }
+    .zzz { bottom: 104px; }
+    .bottom { grid-template-columns: minmax(0, 1fr); }
+    .title { font-size: 18px; }
+    .clock .time { font-size: 24px; }
+    .bubble { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="title"><b>■</b> AI 개발팀 오피스</div>
+      <div class="sub" id="sub">Claude API 버전 · 내 API 키로 일해요</div>
+      <div class="usage" id="usage"></div>
+    </div>
+    <div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div><button type="button" id="gear" class="gear" aria-label="API 설정">⚙ 설정</button></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="settings" id="settings" hidden>
+    <div class="settings-title">🔑 Claude API 설정</div>
+    <p class="settings-note">AI 직원들은 <b>내 Claude API 키</b>로 일해요. 쓴 만큼 API 요금이 나와요 (Claude 구독과 별도).<br>
+      키는 <b>이 기기의 브라우저에만</b> 저장되고, 깃허브나 다른 곳으로 보내지 않아요 (Claude API 에만 보내요).</p>
+    <label for="keyIn">API 키</label>
+    <div class="row"><input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."><button type="button" id="keyShow" class="sub">보기</button></div>
+    <label for="modelSel">모델</label>
+    <div class="row"><select id="modelSel"></select><button type="button" id="modelLoad" class="sub">목록 불러오기</button></div>
+    <label class="check"><input type="checkbox" id="keyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
+    <div class="row"><button type="button" id="keySave" class="main">저장하고 시작</button><button type="button" id="keyClear" class="sub">키 지우기</button></div>
+    <div class="settings-msg" id="keyMsg"></div>
+    <p class="settings-note">키 발급: <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a> → API Keys. 공용 컴퓨터에서는 '기억하기'를 끄세요.</p>
+  </div>
+  <div class="offline" id="offline" hidden>
+    <div class="offline-title">🔌 Claude 와 연결되지 않았어요</div>
+    <div id="offlineText"></div>
+  </div>
+  <div class="ask" id="ask" role="region" aria-label="입력창">
+    <div class="ask-label" id="askLabel">⌨ 입력창</div>
+    <div class="ask-q" id="askQ"></div>
+    <div class="ask-row" id="askRow"></div>
+    <div class="ask-msg" id="askMsg"></div>
+  </div>
+
+  <div class="floor" id="floor"></div>
+
+  <div class="bottom">
+    <div class="panel"><h3>▶ 업무 일지</h3><div class="log" id="log"></div></div>
+    <div class="panel"><h3>▶ 오늘의 결과</h3><div class="result" id="result"></div>
+      <div class="dl" id="dl" hidden>
+        <button type="button" id="dlBtn">⬇ 결과물 다운로드 (.zip)</button>
+        <button type="button" id="shareBtn" class="sub" hidden>📤 공유</button>
+      </div>
+      <div class="dlmsg" id="dlMsg"></div>
+      <div class="dl"><button type="button" id="newBtn" class="sub" hidden>＋ 새로 만들기</button></div>
+    </div>
+  </div>
+  <div class="panel preview-panel" id="previewPanel" hidden>
+    <h3>▶ 결과 미리보기 <span class="hint">(직접 눌러 보세요. 저장은 미리보기에서만 임시로 돼요)</span></h3>
+    <iframe id="previewFrame" sandbox="allow-scripts allow-forms" title="만든 웹사이트 미리보기"></iframe>
+    <div class="dl"><button type="button" id="reloadPreview" class="sub">↻ 처음부터 다시 열기</button></div>
+  </div>
+  <div class="panel files-panel">
+    <h3>▶ 만든 파일 <span class="hint">(누르면 내용을 볼 수 있어요)</span></h3>
+    <div class="files" id="files"><span class="hint">아직 없어요.</span></div>
+    <div class="viewer" id="viewer" hidden>
+      <div class="viewer-name" id="viewerName"></div>
+      <pre id="viewerCode"></pre>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const STEPS = ["기획·설계", "개발", "테스트", "보안 검토", "디자인", "포장·다운로드"];
+const ROOMS = [
+  { name: "기획·설계 팀", room: "기획·설계실", plate: "PLAN-01", c: "#4a7bd8", bg: "#dbe7ff", props: ["board", "shelf"] },
+  { name: "개발 팀",     room: "개발실",     plate: "DEV-02",  c: "#3fa45b", bg: "#d9f2dc", props: ["plant", "shelf"] },
+  { name: "테스트 팀",   room: "테스트실",   plate: "TEST-03", c: "#d9a21b", bg: "#fff1c9", props: ["clock", "plant"] },
+  { name: "보안 팀",     room: "보안실",     plate: "SEC-04",  c: "#8a5bd8", bg: "#eadcff", props: ["safe", "plant"] },
+  { name: "디자인 팀",   room: "디자인실",   plate: "DSGN-05", c: "#e0567a", bg: "#ffe3ec", props: ["easel", "palette"] },
+  { name: "포장 팀",     room: "포장실",     plate: "PACK-06",  c: "#5b6270", bg: "#e4e4e8", props: ["box", "box2"] },
+];
+
+/* ── 픽셀 그림 (문자 한 개 = 픽셀 한 칸) ── */
+const BOT = [
+  ".....aa.....",
+  ".....kk.....",
+  "..kkkkkkkk..",
+  ".khhhhhhhhk.",
+  ".khsssssshk.",
+  ".khsesseshk.",
+  ".khsssssshk.",
+  ".khhhhhhhhk.",
+  "..kkkkkkkk..",
+  ".kbbbbbbbbk.",
+  "kbbbwwwwbbbk",
+  ".kbbbbbbbbk.",
+  "..kk....kk..",
+];
+const PROPS = {
+  plant: { w: 7, rows: [".gg.gg.", "ggggggg", ".ggGgg.", "..gGg..", ".ppppp.", ".ppppp.", "..ppp.."],
+           pal: { g: "#5cb85c", G: "#3d8b3d", p: "#c0703f" } },
+  shelf: { w: 8, rows: ["kkkkkkkk", "kRbYgRbk", "kRbYgRbk", "kkkkkkkk", "kgYRbbYk", "kgYRbbYk", "kkkkkkkk"],
+           pal: { k: "#6b4a32", R: "#d9534f", b: "#4a7bd8", Y: "#f0c040", g: "#5cb85c" } },
+  board: { w: 9, rows: ["kkkkkkkkk", "kwwwwwwwk", "kwbbwRRwk", "kwwwwwwwk", "kwRwbbbwk", "kwwwwwwwk", "kkkkkkkkk", "..k...k.."],
+           pal: { k: "#555", w: "#fff", b: "#4a7bd8", R: "#e0567a" } },
+  clock: { w: 7, rows: [".kkkkk.", "kwwkwwk", "kwwkwwk", "kwwkkwk", "kwwwwwk", ".kkkkk."], pal: { k: "#3a2e2a", w: "#fff" } },
+  safe:  { w: 7, rows: ["kkkkkkk", "kgggggk", "kgkkkgk", "kgkykgk", "kgkkkgk", "kgggggk", "kkkkkkk"],
+           pal: { k: "#3a2e2a", g: "#9aa3ad", y: "#f0c040" } },
+  box:   { w: 7, rows: ["kkkkkkk", "kbbybbk", "kbbybbk", "kkkkkkk", "kbbbbbk", "kbbbbbk", "kkkkkkk"], pal: { k: "#6b4a32", b: "#d9a066", y: "#f0e0a0" } },
+  box2:  { w: 6, rows: ["kkkkkk", "kbbybk", "kkkkkk", "kbbbbk", "kkkkkk"], pal: { k: "#6b4a32", b: "#d9a066", y: "#f0e0a0" } },
+  coffee:{ w: 6, rows: ["kkkkkk", "kRRRRk", "kkwwkk", "k.ww.k", "kkkkkk", "kkkkkk"], pal: { k: "#3a2e2a", R: "#e0567a", w: "#fff" } },
+  easel: { w: 7, rows: ["kkkkkkk", "kwwPwwk", "kwPPPwk", "kwwYwwk", "kkkkkkk", ".k...k.", "k.....k"],
+           pal: { k: "#6b4a32", w: "#fff", P: "#e0567a", Y: "#f0c040" } },
+  palette: { w: 8, rows: ["..kkkk..", ".kRwwYk.", "kwwwwwBk", "kGwkkwwk", ".kwwwwk.", "..kkkk.."],
+           pal: { k: "#6b4a32", w: "#f3d9a4", R: "#e0567a", Y: "#f0c040", B: "#4a7bd8", G: "#5cb85c" } },
+  sofa:  { w: 12, rows: ["..pppppppp..", ".pPPPPPPPPp.", "ppPPPPPPPPpp", "pppppppppppp", ".k........k."], pal: { p: "#e0567a", P: "#f08aa5", k: "#3a2e2a" } },
+};
+
+function pixels(rows, pal) {
+  let out = "";
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== "." && pal[ch]) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`;
+  }));
+  return out;
+}
+function botSvg(color, state) {
+  const eye = { working: "#7cffea", done: "#9bff9b", error: "#ff5a5a" }[state] || "#6c7480";
+  const pal = { a: color, k: "#3a2e2a", h: "#f4f1ea", s: "#2c3340", e: eye, b: color, w: "#fff6d5" };
+  return `<svg class="bot" viewBox="0 0 12 13">${pixels(BOT, pal)}</svg>`;
+}
+function propSvg(name, scale) {
+  const p = PROPS[name];
+  return `<svg width="${p.w * scale}" height="${p.rows.length * scale}" viewBox="0 0 ${p.w} ${p.rows.length}" shape-rendering="crispEdges">${pixels(p.rows, p.pal)}</svg>`;
+}
+const PROP_POS = [
+  "right:10px; top:10px;",
+  "left:10px; bottom:14px;",
+];
+
+/* ── 방 만들기 ── */
+const floor = document.getElementById("floor");
+ROOMS.forEach((r, i) => {
+  const el = document.createElement("div");
+  el.className = r.name ? "room idle" : "room lounge";
+  el.id = "room" + i;
+  el.style.setProperty("--c", r.c);
+  el.style.setProperty("--bg", r.bg);
+  const props = r.props.map((p, j) => `<div class="prop p${j}" style="${PROP_POS[j]}">${propSvg(p, p === "sofa" ? 6 : 5)}</div>`).join("");
+  el.innerHTML = `
+    <div class="sign"><i></i>${r.room}</div>${props}
+    <div class="zzz">Z z z</div>
+    ${r.name ? `<div class="bubble"></div><div class="seat"><div class="botbox"></div><div class="desk"><div class="monitor"></div></div></div><div class="plate">${r.plate}</div>`
+             : `<div class="bubble" style="color:#9a8b80">일 끝나면 여기서 쉬어요</div><div class="plate">커피 무료</div>`}`;
+  floor.appendChild(el);
+});
+
+/* ── 화면 그리기 ── */
+let lastBotState = {};
+function render(s) {
+  const now = s.now || Date.now() / 1000;
+  document.getElementById("sub").textContent =
+    (s.project ? `프로젝트: ${s.project} · ` : "") + (s.model ? `모델: ${s.model} · ` : "") + "내 API 키로 일해요";
+
+  const chip = mode === "connecting" ? ["end", "연결 안 됨"] : mode === "lost" ? ["end", "프로그램 종료"]
+             : s.running ? ["live", "근무 중"] : ["end", "업무 종료"];
+  document.getElementById("steps").innerHTML =
+    STEPS.map((n, i) => {
+      const k = i + 1 < s.step || (s.summary && i + 1 <= s.step) ? "done" : i + 1 === s.step ? "now" : "";
+      return `<span class="stp ${k}">${k === "done" ? "✔" : i + 1} ${n}</span>`;
+    }).join("") + `<span class="chip ${chip[0]}">● ${chip[1]}</span>`;
+
+  renderAsk(s.waiting);
+
+  ROOMS.forEach((r, i) => {
+    if (!r.name) return;
+    const el = document.getElementById("room" + i);
+    const t = (s.teams || {})[r.name] || { state: "idle" };
+    const state = t.state || "idle";
+    el.className = "room " + state;
+    if (lastBotState[i] !== state) {
+      el.querySelector(".botbox").innerHTML = botSvg(r.c, state);
+      lastBotState[i] = state;
+    }
+    const b = el.querySelector(".bubble");
+    if (state === "working") {
+      const sec = Math.max(0, Math.floor(now - (t.since || now)));
+      b.innerHTML = "";
+      b.append(document.createTextNode((t.task || "작업") + " "));
+      const span = document.createElement("span");
+      span.className = "sec"; span.textContent = sec + "초";
+      b.append(span);
+    } else if (state === "done") {
+      b.textContent = "완료! " + (t.task || "") + (t.last != null ? ` (${t.last}초)` : "");
+    } else if (state === "error") {
+      b.textContent = "앗, 문제 발생! " + (t.task || "");
+    } else {
+      b.textContent = "대기 중...";
+    }
+  });
+
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  const icon = { ok: "✔", info: "•", warn: "⚠", error: "✖" };
+  (s.log || []).slice(-8).forEach(l => {
+    const d = document.createElement("div");
+    const t = document.createElement("span"); t.className = "t"; t.textContent = l.t;
+    const m = document.createElement("span"); m.className = "lv-" + l.level; m.textContent = (icon[l.level] || "•") + " " + l.msg;
+    d.append(t, m); log.append(d);
+  });
+  if (!(s.log || []).length) log.innerHTML = '<div class="t">아직 기록이 없어요.</div>';
+
+  const res = s.summary;
+  const cls = v => v === "PASS" ? "pass" : v === "FAIL" ? "fail" : v ? "skip" : "wait";
+  const word = v => ({ PASS: "통과", FAIL: "실패", SKIPPED: "건너뜀", UNKNOWN: "판정 없음" }[v] || "진행 중");
+  const done = res || s.running === false;
+  document.getElementById("dl").hidden = !(done && s.download && mode === "live");
+  if (s.result_path && !dlMsgSet) document.getElementById("dlMsg").textContent = "저장 위치: " + s.result_path;
+  document.getElementById("result").innerHTML =
+    `<div>🧪 테스트 <span class="${cls(res && res.test)}">${word(res && res.test)}</span></div>` +
+    `<div>🔒 보안 <span class="${cls(res && res.security)}">${word(res && res.security)}</span></div>` +
+    `<div class="big">${res ? (res.test === "PASS" && res.security === "PASS" ? '<span class="pass">오늘도 퇴근 성공 ✨</span>' : '<span class="skip">확인이 필요해요</span>') : '<span class="wait">야근 중...</span>'}</div>`;
+}
+
+function tickClock() {
+  const d = new Date();
+  const days = "일월화수목금토";
+  document.getElementById("date").textContent =
+    `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  document.getElementById("time").textContent =
+    `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+
+
+/* ── 입력창 ── */
+let shownAsk = null;
+function renderAsk(w) {
+  const box = document.getElementById("ask");
+  if (!w) { box.classList.remove("show"); shownAsk = null; return; }
+  const key = w.id + ":" + w.kind;
+  if (key === shownAsk) return;           // 같은 질문이면 다시 그리지 않음 (입력 중인 글자 보호)
+  shownAsk = key;
+  box.classList.add("show");
+  document.getElementById("askLabel").textContent =
+    "⌨ 입력창 · AI 직원들이 기다리고 있어요";
+  document.getElementById("askQ").textContent = w.text;   // AI가 쓴 글이라 textContent 로만 넣음
+  const row = document.getElementById("askRow");
+  const msg = document.getElementById("askMsg");
+  row.innerHTML = ""; msg.textContent = ""; msg.className = "ask-msg";
+  const btn = (label, value, main) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; if (main) b.className = "main";
+    b.onclick = () => send(w, value());
+    row.append(b); return b;
+  };
+  if (w.kind === "terminal") {
+    msg.textContent = "터미널 창에서 입력해 주세요.";
+  } else if (w.kind === "yesno") {
+    btn("예", () => "y", true); btn("아니요", () => "n");
+  } else if (w.kind === "choice") {
+    (w.options || []).forEach((o, i) => btn(`${i + 1}) ${o}`, () => String(i + 1), i === 0));
+  } else {
+    const inp = document.createElement("input");
+    inp.id = "askIn"; inp.maxLength = 500; inp.autocomplete = "off";
+    inp.placeholder = w.kind === "optional" ? "답을 적어 주세요" : "여기에 적고 Enter";
+    inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) send(w, inp.value); };
+    inp.oninput = () => { msg.textContent = ""; };
+    row.append(inp);
+    btn("보내기", () => inp.value, true);
+    if (w.kind === "optional") btn("알아서 정해줘", () => "");
+    setTimeout(() => inp.focus(), 50);
+  }
+}
+
+/* ── 링크 버전: Claude 가 실제로 일하는 부분 ── */
+let mode = "live";
+let dlMsgSet = false;
+const S = { running: true, project: "", model: "Claude", step: 0, teams: {}, log: [], waiting: null, summary: null, download: false };
+const P = "기획·설계 팀", D = "개발 팀", T = "테스트 팀", Q = "보안 팀", DS = "디자인 팀", G = "포장 팀";
+const BUDGET = 90000;          // 한 번에 Claude 에게 보여줄 코드 글자 수 상한
+const MAX_FIX = 4;             // 테스트 실패 시 고치기 횟수
+const MAX_SEC_FIX = 2;         // 보안 FAIL 일 때 고치고 다시 검사하는 횟수
+const MAX_REVIEWS = 2;         // 기능 검수 횟수
+let reviewsDone = 0, currentDesign = "";
+let sample = null, downloads = null, zipBlob = null, zipName = "result.zip", busy = false;
+let files = {};                // 지금 프로젝트의 모든 파일 {경로: 내용}
+let entryHint = null;          // 기획 팀이 정한 실행 시작 파일
+let KIND = "web";              // 만들 것: web(웹사이트) / python(파이썬 프로그램)
+let reports = {};
+
+const now = () => Date.now() / 1000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function log(level, msg) { S.log.push({ t: new Date().toTimeString().slice(0, 8), level, msg: String(msg) }); }
+function work(team, task) { S.teams[team] = { state: "working", task, since: now() }; }
+function end(team, state = "done", task) {
+  const t = S.teams[team] || { since: now() };
+  S.teams[team] = { ...t, state, task: task ?? t.task, last: Math.floor(now() - (t.since || now())) };
+}
+setInterval(() => render(S), 300);
+render(S);
+
+/* 입력창: 질문을 띄우고 답을 기다림 */
+let qid = 0, pending = null;
+function askUser(kind, text, options) {
+  return new Promise(resolve => {
+    S.waiting = { id: ++qid, kind, text, options: options || [] };
+    pending = v => { S.waiting = null; pending = null; resolve(v); };
+    render(S);
+  });
+}
+function send(w, value) {
+  const msg = document.getElementById("askMsg");
+  value = (value || "").trim();
+  if (w.kind === "text" && !value) { msg.textContent = "내용을 적어 주세요."; msg.className = "ask-msg err"; return; }
+  if (pending && S.waiting && S.waiting.id === w.id) pending(value);
+}
+
+/* ── 파일 경로 안전 검사 ── */
+function safePath(p) {
+  // '/index.html' 처럼 앞에 / 를 붙여도 프로젝트 기준 경로로 봄. 폴더 밖·드라이브 경로는 거절
+  p = String(p || "").trim().replace(/^[`'"]+|[`'"]+$/g, "").replace(/\\/g, "/");
+  if (/^[A-Za-z]:/.test(p) || p.startsWith("~")) return null;
+  const parts = p.split("/").filter(x => x !== "" && x !== ".");
+  if (!parts.length || parts.includes("..") || parts[0] === ".git" || parts.some(x => /[<>:"|?*\x00-\x1f]/.test(x))) return null;
+  p = parts.join("/");
+  return p.length > 200 ? null : p;
+}
+function stripFence(t) {
+  const s = String(t).replace(/^\s*\n/, "").replace(/\s+$/, "");
+  const m = s.match(/^```[^\n]*\n([\s\S]*?)\n```$/);
+  return (m ? m[1] : s) + "\n";
+}
+function bundle(only) {
+  let out = "", used = 0; const skipped = [];
+  for (const [p, c] of Object.entries(files)) {
+    if (only && !only(p)) continue;
+    const block = `=== FILE: ${p} ===\n${c}\n=== END FILE ===\n`;
+    if (used + block.length > BUDGET) { skipped.push(p); continue; }
+    out += block; used += block.length;
+  }
+  if (skipped.length) out += `(길어서 생략: ${skipped.join(", ")})\n`;
+  return out || "(없음)";
+}
+
+/* ── Claude 부르기 (재시도·에러 처리) ── */
+class Stop extends Error {}
+async function ask(team, prompt, { json = false, tier = "default" } = {}) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (json) return await sample.json(prompt, { modelTier: tier });
+      return (await sample(prompt, { modelTier: tier })).text;
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "bad_key") { openSettings("API 키가 올바르지 않거나 권한이 없어요. 키를 다시 넣어 주세요."); throw new Stop("API 키 문제로 멈췄어요. 설정에서 키를 확인한 뒤 '새로 만들기'를 눌러 주세요."); }
+      if (code === "no_credit") throw new Stop("API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
+      if (code === "bad_model") { openSettings("선택한 모델을 쓸 수 없어요. '목록 불러오기'로 다른 모델을 골라 주세요."); throw new Stop("모델 문제로 멈췄어요."); }
+      if (code === "rate_limited") { log("warn", "잠깐 쉬었다가 다시 할게요 (사용량 한도)"); await sleep(8000 * (attempt + 1)); continue; }
+      if (attempt === 2) throw new Stop(`${team}이 Claude 와 연결하지 못했어요: ${(e && e.message) || e}`);
+      await sleep(1500);
+    }
+  }
+}
+const ROLE = {
+  [P]: "당신은 10년 차 소프트웨어 아키텍트입니다. 첫 버전에는 꼭 필요한 기능만 넣고 파일을 작게 나눕니다.",
+  [D]: "당신은 실용적인 시니어 파이썬 개발자입니다. 실제로 실행되는 읽기 쉬운 코드와 한국어 주석을 씁니다.",
+  [T]: "당신은 꼼꼼한 QA 엔지니어입니다.",
+  [Q]: "당신은 OWASP Top 10 에 정통한 보안 엔지니어입니다.",
+  [DS]: "당신은 감각 있는 UI/UX 디자이너이자 CSS 전문가입니다. 깔끔하고 따뜻하며 쓰기 편한 화면을 만들고, 기능은 절대 망가뜨리지 않습니다.",
+};
+
+/* ── 테스트 장비: 브라우저 안의 파이썬 (Pyodide, 별도 작업 공간에서 실행) ── */
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const RUNNER_PY = `
+import sys, os, json, traceback, importlib.util, inspect, tempfile, pathlib, types, builtins, contextlib
+
+class _Raises:
+    def __init__(self, exc): self.exc = exc
+    def __enter__(self): return self
+    def __exit__(self, t, v, tb):
+        if t is None: raise AssertionError(f"{self.exc.__name__} 예외가 나야 하는데 안 났어요")
+        return issubclass(t, self.exc)
+_pt = types.ModuleType("pytest")
+_pt.raises = lambda exc, *a, **k: _Raises(exc)
+_pt.fixture = lambda *a, **k: (a[0] if a and callable(a[0]) else (lambda f: f))
+_pt.approx = lambda x, rel=1e-6, abs=1e-9: x
+sys.modules["pytest"] = _pt
+
+def _no_input(*a, **k):
+    raise RuntimeError("테스트에서는 input() 을 쓸 수 없어요")
+
+def run_tests(root):
+    builtins.input = _no_input
+    if root not in sys.path: sys.path.insert(0, root)
+    for name in list(sys.modules):
+        f = getattr(sys.modules[name], "__file__", None) or ""
+        if f.startswith(root): del sys.modules[name]
+    importlib.invalidate_caches()
+    out = []
+    for dp, _, fns in os.walk(root):
+        for fn in fns:
+            if fn.endswith(".py"):
+                full = os.path.join(dp, fn)
+                try:
+                    compile(open(full, encoding="utf-8").read(), full, "exec")
+                except SyntaxError:
+                    out.append([os.path.relpath(full, root), "(문법 검사)", False, traceback.format_exc(limit=1)])
+    tdir = os.path.join(root, "tests")
+    if not os.path.isdir(tdir): return [["-", "-", False, "tests 폴더가 없어요"]]
+    for fn in sorted(os.listdir(tdir)):
+        if not (fn.startswith("test") and fn.endswith(".py")): continue
+        spec = importlib.util.spec_from_file_location("t_" + fn[:-3], os.path.join(tdir, fn))
+        mod = importlib.util.module_from_spec(spec)
+        old = os.getcwd(); os.chdir(tempfile.mkdtemp())
+        try:
+            spec.loader.exec_module(mod)
+        except BaseException:
+            out.append([fn, "(불러오기)", False, traceback.format_exc(limit=6)]); os.chdir(old); continue
+        for k in sorted(dir(mod)):
+            fnc = getattr(mod, k)
+            if not (k.startswith("test") and callable(fnc) and inspect.isfunction(fnc)): continue
+            kw = {}
+            params = inspect.signature(fnc).parameters
+            if "tmp_path" in params: kw["tmp_path"] = pathlib.Path(tempfile.mkdtemp())
+            if "monkeypatch" in params:
+                out.append([fn, k, False, "monkeypatch 는 이 테스트 장비에서 못 써요. 쓰지 말고 다시 작성하세요."]); continue
+            try:
+                fnc(**kw); out.append([fn, k, True, ""])
+            except BaseException:
+                out.append([fn, k, False, traceback.format_exc(limit=6)])
+        os.chdir(old)
+    return out
+`;
+const WORKER_JS = `
+importScripts(${JSON.stringify(PYODIDE + "pyodide.js")});
+let py;
+const ready = loadPyodide({ indexURL: ${JSON.stringify(PYODIDE)} }).then(p => { py = p; p.runPython(${JSON.stringify(RUNNER_PY)}); });
+onmessage = async e => {
+  try {
+    await ready;
+    py.runPython("import shutil, os; shutil.rmtree('/proj', ignore_errors=True); os.makedirs('/proj')");
+    for (const [path, content] of Object.entries(e.data.files)) {
+      const full = "/proj/" + path;
+      py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+      py.FS.writeFile(full, content);
+      if (path.endsWith(".py")) { try { await py.loadPackagesFromImports(content); } catch (_) {} }
+    }
+    const r = py.runPython("import json; json.dumps(run_tests('/proj'))");
+    postMessage({ ok: true, results: JSON.parse(r) });
+  } catch (err) { postMessage({ ok: false, error: String(err) }); }
+};`;
+let worker = null;
+function runTests(timeoutMs = 60000) {
+  return new Promise(resolve => {
+    if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER_JS], { type: "text/javascript" })));
+    const timer = setTimeout(() => {
+      worker.terminate(); worker = null;   // 무한 루프 등으로 안 끝나면 강제 종료
+      resolve({ ok: false, error: `테스트가 ${timeoutMs / 1000}초 안에 끝나지 않았어요. 무한 루프나 input() 대기가 있는지 확인하세요.` });
+    }, timeoutMs);
+    worker.onmessage = e => { clearTimeout(timer); resolve(e.data); };
+    worker.onerror = e => { clearTimeout(timer); worker = null; resolve({ ok: false, error: "테스트 장비 오류: " + (e.message || "알 수 없음") }); };
+    worker.postMessage({ files });
+  });
+}
+function summarizeTests(r) {
+  if (!r.ok) return { pass: false, text: r.error };
+  if (!r.results.length) return { pass: false, text: "실행된 테스트가 없어요 (test_ 로 시작하는 함수가 없음)." };
+  const failed = r.results.filter(x => !x[2]);
+  const text = r.results.map(x => `${x[2] ? "PASS" : "FAIL"} ${x[0]}::${x[1]}`).join("\n") +
+    (failed.length ? "\n\n" + failed.map(x => `--- ${x[0]}::${x[1]} ---\n${x[3]}`).join("\n").slice(0, 6000) : "");
+  return { pass: !failed.length, text, failed: failed.length, total: r.results.length };
+}
+
+/* ── 결과물에 넣는 더블클릭 실행 파일 (정해진 틀, AI 가 만들지 않음) ── */
+const LAUNCH = {"RUN_BAT": "@echo off\nchcp 65001 >nul\nsetlocal\ncd /d \"%~dp0\"\ntitle {NAME}\nset \"PYTHONUTF8=1\"\nset \"PY=\"\nif exist \".python\\python.exe\" set \"PY=.python\\python.exe\"\nif not defined PY (\n    python --version >nul 2>nul && set \"PY=python\"\n)\nif not defined PY (\n    py -3 --version >nul 2>nul && set \"PY=py -3\"\n)\nif not defined PY goto GETPY\n\n:RUN\n%PY% \"{ENTRY}\"\necho.\npause\nexit /b 0\n\n:GETPY\necho  Python 이 없어서, 이 프로그램 전용 Python 을 이 폴더에 받을게요.\necho  약 10MB 이고 처음 한 번만 받아요. 컴퓨터에 설치되지는 않아요.\necho.\ncurl -L --fail -o \"%TEMP%\\py-embed.zip\" \"{URL}\"\nif errorlevel 1 goto FAIL\nmkdir \".python\" 2>nul\ntar -xf \"%TEMP%\\py-embed.zip\" -C \".python\"\nif errorlevel 1 goto FAIL\ndel \"%TEMP%\\py-embed.zip\" >nul 2>nul\n>>\".python\\{PTH}\" echo(\n>>\".python\\{PTH}\" echo ..\nset \"PY=.python\\python.exe\"\ngoto RUN\n\n:FAIL\necho.\necho  [!] Python 을 받지 못했어요. 인터넷 연결을 확인하거나\necho      https://www.python.org/downloads/ 에서 Python 을 설치한 뒤 다시 실행하세요.\npause\nexit /b 1\n", "RUN_SH": "#!/bin/sh\ncd \"$(dirname \"$0\")\" || exit 1\nif command -v python3 >/dev/null 2>&1; then PY=python3\nelif command -v python >/dev/null 2>&1; then PY=python\nelse\n  echo \"Python 3 이 필요해요. https://www.python.org/downloads/ 에서 설치한 뒤 다시 실행하세요.\"\n  printf \"Enter 를 누르면 닫혀요...\"; read _; exit 1\nfi\n\"$PY\" \"{ENTRY}\"\nprintf \"\\nEnter 를 누르면 닫혀요...\"; read _\n", "SHORTCUT_BAT": "@echo off\nchcp 65001 >nul\ncd /d \"%~dp0\"\npowershell -NoProfile -ExecutionPolicy Bypass -Command \"$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\\{NAME}.lnk'); $s.TargetPath='%~dp0run.bat'; $s.WorkingDirectory='%~dp0'; $s.Save()\"\nif errorlevel 1 (\n    echo  [!] 바로가기를 만들지 못했어요. run.bat 를 직접 더블클릭해서 쓰세요.\n) else (\n    echo  바탕화면에 \"{NAME}\" 바로가기를 만들었어요.\n)\npause\n", "HOW_TO": "{NAME} 실행 방법\n==============================\n\n[윈도우]\n  run.bat 를 더블클릭하세요.\n  - 컴퓨터에 Python 이 없으면 이 폴더 안에 전용 Python(약 10MB)을 자동으로 받아요.\n    (처음 한 번만, 인터넷 필요. 컴퓨터에 설치되지는 않아요)\n  - 바탕화면 아이콘을 원하면 install_shortcut.bat 를 더블클릭하세요.\n  - 파란 \"Windows 보호\" 창이 뜨면 '추가 정보' → '실행' 을 누르세요.\n\n[맥]\n  run.command 를 더블클릭하세요. (Python 3 필요)\n  - \"확인되지 않은 개발자\" 경고가 뜨면, 파일을 오른쪽 클릭 → '열기' 를 누르세요.\n\n[리눅스]\n  터미널에서 ./run.sh\n\n[직접 실행]\n  python {ENTRY}\n\n이 실행 파일들은 AI 개발팀이 자동으로 넣었어요.\n", "URL": "https://www.python.org/ftp/python/3.12.7/python-3.12.7-embed-amd64.zip", "PTH": "python312._pth", "ENTRY_NAMES": ["main.py", "app.py", "cli.py", "run.py", "__main__.py"]};
+function findEntry(hint) {
+  const py = Object.keys(files).filter(p => p.endsWith(".py") && !p.startsWith("tests/"));
+  if (hint && py.includes(hint)) return hint;
+  for (const n of LAUNCH.ENTRY_NAMES) { const f = py.find(p => p === n || p.endsWith("/" + n)); if (f) return f; }
+  const guarded = py.find(p => /if\s+__name__\s*==\s*['"]__main__['"]/.test(files[p]));
+  if (guarded) return guarded;
+  const top = py.filter(p => !p.includes("/") && !p.endsWith("__init__.py"));
+  return top.length === 1 ? top[0] : null;   // 파이썬 파일이 하나뿐이면 그걸로
+}
+const WEB_HOW_TO = "{NAME} 여는 방법\n==============================\n\nindex.html 을 더블클릭하면 브라우저에서 바로 열려요. 설치할 것은 없어요.\n\n- 휴대폰에서 보려면 폴더째 옮긴 뒤 index.html 을 열거나,\n  깃허브 Pages 같은 무료 호스팅에 올리면 링크로 볼 수 있어요.\n- 저장 기능은 브라우저(localStorage)에 저장돼요. 다른 브라우저·컴퓨터와는 공유되지 않아요.\n\n이 안내 파일은 AI 개발팀이 자동으로 넣었어요.\n";
+function makeLaunchers(name, hint) {
+  if (KIND === "web") return { entry: "index.html", out: { "HOW_TO_RUN.txt": WEB_HOW_TO.split("{NAME}").join(name).replace(/\n/g, "\r\n") } };
+  const entry = findEntry(hint);
+  if (!entry) return { entry: null, out: {} };
+  const fill = (t, e) => t.split("{NAME}").join(name).split("{ENTRY}").join(e).split("{URL}").join(LAUNCH.URL).split("{PTH}").join(LAUNCH.PTH);
+  const crlf = t => t.replace(/\r\n/g, "\n").replace(/\n/g, "\r\n");
+  const win = entry.replace(/\//g, "\\");
+  return { entry, out: {
+    "run.bat": crlf(fill(LAUNCH.RUN_BAT, win)),
+    "install_shortcut.bat": crlf(fill(LAUNCH.SHORTCUT_BAT, win)),
+    "run.command": fill(LAUNCH.RUN_SH, entry),
+    "run.sh": fill(LAUNCH.RUN_SH, entry),
+    "HOW_TO_RUN.txt": crlf(fill(LAUNCH.HOW_TO, entry)),
+  } };
+}
+
+
+/* ── 웹사이트 모드: 규칙, 정적 검사, 숨은 창에서 실제로 띄워 보기, 미리보기 ── */
+const WEB_PLAN_RULES = `- 순수 HTML + CSS + JavaScript 만 쓰는 정적 웹사이트. index.html 을 더블클릭하면 바로 동작해야 해요 (서버·설치·빌드 도구 없음).
+- 외부 라이브러리, CDN, 외부 폰트·이미지 주소 금지. 데이터 저장이 필요하면 localStorage.
+- 휴대폰에서도 보기 좋게 (반응형), 한국어 화면.
+- header, main, form, ul/li, table, footer 같은 의미 있는 태그로 구성 (디자인 팀 테마가 예쁘게 입혀져요).
+- 파일: index.html, style.css, script.js 와 README.md (최대 6개). 의존하는 파일이 먼저 오게 순서대로.
+- README.md 에는 'index.html 을 더블클릭하면 열려요' 라고 적게 하세요.
+- 시작 파일(entry)은 index.html 입니다.`;
+const WEB_DEV_RULES = `- 순수 HTML/CSS/JavaScript 만. 외부 라이브러리·CDN·외부 주소 금지.
+- 파일끼리는 상대 경로로 연결 (예: <link rel="stylesheet" href="style.css">, <script src="script.js"><\/script>).
+- script 는 type="module" 이나 import 를 쓰지 말고 일반 <script> 로.
+- 사용자 입력을 화면에 넣을 때는 innerHTML 대신 textContent (XSS 방지).
+- localStorage 는 try/catch 로 감싸세요. alert/confirm/prompt 대신 화면 안에 메시지를 보여주세요.
+- 모든 버튼이 실제로 동작해야 하고, 콘솔 에러가 나면 안 됩니다. id·class 이름이 HTML 과 JS 에서 정확히 맞아야 합니다.
+- 의미 있는 기본 태그를 쓰세요: header(제목), main(본문), form(입력), ul/li(목록), table(표), footer.
+- style.css 에는 배치(레이아웃)만 쓰세요. 색·글꼴·버튼 모양은 디자인 팀 테마가 정해요.`;
+const SMOKE_JS = "\u003cscript>\n(function () {\n  var ID = __ID__, errs = [];\n  function add(m) { if (errs.length \u003c 20) errs.push(String(m).slice(0, 300)); }\n  window.addEventListener(\"error\", function (e) {\n    var t = e.target;\n    if (t && t !== window && (t.src || t.href)) add(\"파일을 불러오지 못했어요: \" + (t.src || t.href).split(\"/\").pop());\n    else add((e.message || \"에러\") + (e.filename ? \" (\" + e.filename.split(\"/\").pop().split(\"?\")[0] + \":\" + e.lineno + \")\" : \"\"));\n  }, true);\n  window.addEventListener(\"unhandledrejection\", function (e) { add(\"Promise 에러: \" + ((e.reason && e.reason.message) || e.reason)); });\n  var mem = {}, fake = { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); },\n    removeItem: function (k) { delete mem[k]; }, clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; },\n    get length() { return Object.keys(mem).length; } };\n  [\"localStorage\", \"sessionStorage\"].forEach(function (n) {\n    try { window[n].getItem(\"x\"); } catch (_) { try { Object.defineProperty(window, n, { configurable: true, get: function () { return fake; } }); } catch (__) {} }\n  });\n  window.alert = function () {}; window.confirm = function () { return true; }; window.prompt = function () { return \"테스트\"; };\n  function fill(form) {\n    form.querySelectorAll(\"input, select, textarea\").forEach(function (el) {\n      try {\n        var t = (el.type || \"\").toLowerCase();\n        if (el.tagName === \"SELECT\") { if (el.options.length > 1) el.selectedIndex = 1; }\n        else if (t === \"number\" || t === \"range\") el.value = el.min && Number(el.min) > 0 ? el.min : \"3\";\n        else if (t === \"date\") el.value = \"2030-01-01\";\n        else if (t === \"time\") el.value = \"09:00\";\n        else if (t === \"datetime-local\") el.value = \"2030-01-01T09:00\";\n        else if (t === \"email\") el.value = \"test@example.com\";\n        else if (t === \"url\") el.value = \"https://example.com\";\n        else if ([\"checkbox\", \"radio\", \"hidden\", \"submit\", \"button\", \"file\", \"color\", \"reset\"].indexOf(t) \u003c 0) el.value = \"테스트 항목\";\n        el.dispatchEvent(new Event(\"input\", { bubbles: true }));\n        el.dispatchEvent(new Event(\"change\", { bubbles: true }));\n      } catch (e) {}\n    });\n  }\n  function snap() { return document.body ? document.body.innerHTML.length + \"|\" + document.body.innerText : \"\"; }\n  function finish() {\n    // 1) 사용자처럼 폼을 채워서 제출해 보고, 화면이 바뀌는지 확인\n    var forms = document.querySelectorAll(\"form\"), tried = 0, noChange = [];\n    for (var f = 0; f \u003c forms.length && f \u003c 5; f++) {\n      var form = forms[f];\n      fill(form);\n      var before = snap();\n      try { form.dispatchEvent(new Event(\"submit\", { bubbles: true, cancelable: true })); tried++; }\n      catch (e) { add(\"폼 제출 에러: \" + e.message); }\n      if (snap() === before) noChange.push(form.id ? \"#\" + form.id : (f + 1) + \"번째 폼\");\n    }\n    // 2) 버튼도 한 번씩 눌러 보기\n    var clicked = 0, els = document.querySelectorAll(\"button:not([type=submit]), [role=button], input[type=button], a[href^='#']\");\n    for (var i = 0; i \u003c els.length && i \u003c 30; i++) { try { els[i].click(); clicked++; } catch (e) { add(\"버튼 클릭 에러: \" + e.message); } }\n    setTimeout(function () {\n      parent.postMessage({ __smoke: ID, errors: errs, title: document.title,\n        text: ((document.body && document.body.innerText) || \"\").trim().length, clicked: clicked,\n        forms: tried, noChange: noChange }, \"*\");\n    }, 700);\n  }\n  window.addEventListener(\"load\", function () { setTimeout(finish, 600); });\n})();\n\u003c/script>";
+const PREVIEW_SHIM = "<script>(function(){var mem={},fake={getItem:function(k){return k in mem?mem[k]:null},setItem:function(k,v){mem[k]=String(v)},removeItem:function(k){delete mem[k]},clear:function(){mem={}},key:function(i){return Object.keys(mem)[i]||null},get length(){return Object.keys(mem).length}};['localStorage','sessionStorage'].forEach(function(n){try{window[n].getItem('x')}catch(_){try{Object.defineProperty(window,n,{configurable:true,get:function(){return fake}})}catch(__){}}});window.alert=function(){};window.confirm=function(){return true};window.prompt=function(){return ''};})();<\/script>";
+
+function resolveFrom(fromPath, url) {
+  const base = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/") + 1) : "";
+  const parts = (base + url.split("?")[0].split("#")[0]).split("/");
+  const out = [];
+  for (const x of parts) { if (x === "" || x === ".") continue; if (x === "..") out.pop(); else out.push(x); }
+  return safePath(out.join("/"));
+}
+function missingIds() {
+  const have = new Set(), out = [];
+  const anyId = /\bid\s*=\s*\\?['"]([\w-]+)\\?['"]|\.id\s*=\s*['"]([\w-]+)['"]|setAttribute\(\s*['"]id['"]\s*,\s*['"]([\w-]+)['"]/g;
+  for (const [p, c] of Object.entries(files)) if (/\.(html?|js)$/i.test(p)) for (const m of c.matchAll(anyId)) have.add(m[1] || m[2] || m[3]);
+  for (const [p, c] of Object.entries(files)) {
+    if (!p.endsWith(".js")) continue;
+    for (const m of c.matchAll(/(?:getElementById\(\s*['"]([\w-]+)['"]\s*\)|querySelector(?:All)?\(\s*['"]#([\w-]+)['"]\s*\))/g)) {
+      const i = m[1] || m[2];
+      if (have.has(i)) continue;
+      have.add(i);
+      out.push(`${p}: HTML 에 id="${i}" 인 요소가 없어요. 이대로면 스크립트가 여기서 멈춰서 사이트 전체가 동작하지 않아요. index.html 에 그 요소를 추가하거나 JS 를 고치세요.`);
+    }
+  }
+  return out;
+}
+function staticWebCheck() {
+  const problems = missingIds();
+  if (files["index.html"] == null) problems.push("index.html 이 없어요. 시작 화면인 index.html 을 만들어야 해요.");
+  for (const [p, body] of Object.entries(files)) {
+    if (!/\.html?$/i.test(p)) continue;
+    const doc = new DOMParser().parseFromString(body, "text/html");
+    if (doc.querySelector('script[type="module"]')) problems.push(`${p}: <script type="module"> 은 더블클릭으로 열면 동작하지 않아요. 일반 <script> 로 바꾸세요.`);
+    const refs = [...doc.querySelectorAll("script[src]")].map(e => ["script", e.getAttribute("src")])
+      .concat([...doc.querySelectorAll('link[rel~="stylesheet"][href]')].map(e => ["link", e.getAttribute("href")]),
+              [...doc.querySelectorAll("img[src]")].map(e => ["img", e.getAttribute("src")]));
+    for (const [tag, u0] of refs) {
+      const u = String(u0 || "").trim();
+      if (/^(https?:)?\/\//i.test(u)) { problems.push(`${p}: 외부 주소를 쓰면 안 돼요 → ${u}`); continue; }
+      if (!u || /^(data:|#|javascript:)/i.test(u)) continue;
+      const t = resolveFrom(p, u);
+      if (!t || files[t] == null) problems.push(`${p}: <${tag}> 가 가리키는 파일이 없어요 → ${u}`);
+    }
+  }
+  return problems;
+}
+function inlineSite(inject) {
+  // css/js 파일을 index.html 안에 넣어서 한 장짜리 페이지로 만듦 (미리보기·검사용)
+  let html = files["index.html"] || "<p>index.html 이 없어요</p>";
+  html = html.replace(/<link\b[^>]*>/gi, tag => {
+    if (!/stylesheet/i.test(tag)) return tag;
+    const m = tag.match(/href\s*=\s*["']([^"']+)["']/i), p = m && resolveFrom("index.html", m[1]);
+    return p && files[p] != null ? `<style>\n${files[p].replace(/<\/style/gi, "<\\/style")}\n</style>` : tag;
+  });
+  html = html.replace(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (all, a, src, b) => {
+    const p = resolveFrom("index.html", src);
+    return p && files[p] != null ? `<script${a}${b}>\n${files[p].replace(/<\/script/gi, "<\\/script")}\n<\/script>` : all;
+  });
+  const m = html.match(/<head[^>]*>/i);
+  return m ? html.slice(0, m.index + m[0].length) + inject + html.slice(m.index + m[0].length) : inject + html;
+}
+function smokeRun() {
+  return new Promise(resolve => {
+    const id = Math.floor(Math.random() * 1e9);
+    const fr = document.createElement("iframe");
+    fr.setAttribute("sandbox", "allow-scripts");   // 결과 사이트 코드가 이 화면을 건드리지 못하게
+    fr.style.cssText = "position:fixed;left:-3000px;top:0;width:1024px;height:768px;border:0;";
+    const done = r => { clearTimeout(timer); window.removeEventListener("message", onMsg); fr.remove(); resolve(r); };
+    const timer = setTimeout(() => done({ errors: ["화면이 15초 안에 다 열리지 않았어요 (무한 반복이 있는지 확인)"], text: 1, clicked: 0, title: "" }), 15000);
+    function onMsg(e) { if (e.source === fr.contentWindow && e.data && e.data.__smoke === id) done(e.data); }
+    window.addEventListener("message", onMsg);
+    fr.srcdoc = inlineSite(SMOKE_JS.replace("__ID__", String(id)));
+    document.body.append(fr);
+  });
+}
+async function webCheck() {
+  const problems = staticWebCheck();
+  const r = await smokeRun();
+  for (const e of (Array.isArray(r.errors) ? r.errors : [])) problems.push("브라우저 에러: " + String(e).slice(0, 300));
+  for (const f of (Array.isArray(r.noChange) ? r.noChange.slice(0, 5) : []))
+    problems.push(`폼 ${String(f).slice(0, 40)} 에 값을 넣고 제출해도 화면에 아무 변화가 없어요. 제출하면 목록이 늘거나 '저장했어요' 같은 표시가 보여야 해요.`);
+  if (!Number(r.text)) problems.push("화면에 글자가 하나도 없어요 (빈 페이지). index.html 과 스크립트를 확인하세요.");
+  const note = `브라우저에서 써 봤어요: 제목 '${String(r.title || "").slice(0, 60)}', 폼 ${Number(r.forms) || 0}개 제출, 버튼 ${Number(r.clicked) || 0}개 눌러 봄.`;
+  const text = (problems.length ? problems.map(x => "- " + x).join("\n") : "문제 없음") + "\n" + note;
+  const total = `폼 ${Number(r.forms) || 0}개·버튼 ${Number(r.clicked) || 0}개 써 봄`;
+  if (problems.length || reviewsDone >= MAX_REVIEWS || !currentDesign) return { pass: !problems.length, text, total };
+  // 에러가 없으면: 설계서대로 '실제로 쓸 수 있는지' 기능 검수
+  reviewsDone++;
+  work(T, `기능 검수 ${reviewsDone}차`);
+  const review = await ask(T, `${ROLE[T]}
+설계서:
+${currentDesign}
+
+완성된 웹사이트 코드:
+${bundle(p => /\.(html?|js)$/i.test(p))}
+
+당신은 이 사이트를 처음 쓰는 사용자 입장에서 기능을 검수합니다. 에러는 이미 검사했으니 '실제로 쓸 수 있는지' 만 보세요:
+- 설계서의 핵심 기능이 화면에서 실제로 쓸 수 있게 다 있나요?
+- 목록이라면 추가뿐 아니라 삭제·완료 표시 같은 기본 동작이 있나요?
+- 알림·타이머라면 시간이 되면 실제로 알려주나요? (저장만 하고 끝나면 안 돼요)
+- 사용자가 내부 ID 같은 걸 직접 입력해야 하는 불편한 구조는 아닌가요?
+- 새로고침해도 데이터가 남나요 (localStorage)?
+JSON 으로만 답하세요: {"issues": ["문제: 무엇이 안 되는지 → 고칠 방법: 어떻게"]}  (문제가 없으면 빈 배열, 큰 문제만 최대 5개)`, { json: true });
+  const issues = (review && Array.isArray(review.issues) ? review.issues : []).map(String).filter(x => x.trim()).slice(0, 5);
+  if (!issues.length) { log("ok", "기능 검수 통과!"); return { pass: true, text: text + "\n기능 검수: 통과", total }; }
+  log("warn", `기능 검수에서 빠진 기능 ${issues.length}개를 찾았어요 → 개발 팀이 보완할게요.`);
+  return { pass: false, total, text: "기능 검수에서 찾은 문제 (실제로 쓸 수 있게 고치세요):\n" + issues.map(x => "- " + x).join("\n") + "\n\n" + text };
+}
+function showPreview() {
+  const panel = document.getElementById("previewPanel");
+  panel.hidden = !(KIND === "web" && files["index.html"] != null);
+  if (!panel.hidden) document.getElementById("previewFrame").srcdoc = inlineSite(PREVIEW_SHIM);
+}
+
+/* ── 단계별 일 ── */
+async function stepPlan(idea) {
+  S.step = 1; work(P, "질문 준비");
+  const q = await ask(P, `${ROLE[P]}
+사용자 요청: ${idea}
+
+설계 전에 꼭 물어봐야 할 질문을 최대 3개 만드세요. 요청에 이미 분명한 것은 묻지 마세요.
+JSON 으로만 답하세요: {"questions": ["질문1", "질문2"]}  (물어볼 게 없으면 빈 배열)`, { json: true, tier: "quick" });
+  end(P);
+  const qa = [];
+  for (const [i, text] of (Array.isArray(q && q.questions) ? q.questions : []).slice(0, 3).entries()) {
+    const a = await askUser("optional", `Q${i + 1}. ${text}`);
+    qa.push(`Q: ${text}\nA: ${a || "알아서 정해 주세요"}`);
+    log("info", `답변: ${a || "알아서 정해 주세요"}`);
+  }
+  work(P, "설계서 작성");
+  const d = await ask(P, `${ROLE[P]}
+사용자 요청: ${idea}
+질의응답:
+${qa.join("\n") || "(없음)"}
+
+이 요청으로 만들 ${KIND === "web" ? "웹사이트" : "파이썬 프로그램"}을 설계하세요.
+규칙:
+${KIND === "web" ? WEB_PLAN_RULES : `- 파이썬 표준 라이브러리만 쓰세요 (외부 패키지 금지). 화면이 필요하면 터미널(CLI)로 만드세요.
+- 파일은 작게 나누고, 의존하는 파일이 먼저 오게 순서대로 적으세요. 최대 8개.
+- 테스트 파일(tests/)은 적지 마세요. 테스트 팀이 만듭니다.
+- README.md 를 꼭 포함하세요. 실행 방법은 '윈도우는 run.bat 더블클릭, 맥은 run.command 더블클릭, 또는 python 시작파일' 로 적게 하세요 (실행 파일은 자동으로 들어갑니다).
+- 실행 시작 파일은 main.py 로 하세요.
+- input() 대기나 무한 루프 같은 실행 코드는 if __name__ == "__main__": 아래에만 두게 설계하세요.`}
+JSON 으로만 답하세요:
+{"project_name": "영문-소문자-이름", "entry": "실행 시작 파일 (예: main.py)", "design_markdown": "마크다운 설계서 (목표, 핵심 기능, 화면 구성, 주요 함수의 이름·입력·출력, 보안 주의점)", "files": [{"path": "app.py", "purpose": "역할 한 줄"}]}`, { json: true });
+  const plan = [];
+  for (const f of (d && Array.isArray(d.files) ? d.files : [])) {
+    const p = safePath(f && f.path);
+    if (p && !p.startsWith("tests/") && !plan.some(x => x.path === p)) plan.push({ path: p, purpose: String(f.purpose || "") });
+  }
+  if (!plan.length) {
+    // 파일 목록이 없어도 멈추지 않고 기본 구성으로 진행
+    const def = KIND === "web"
+      ? [["index.html", "첫 화면과 구조"], ["style.css", "디자인 (반응형)"], ["script.js", "버튼 동작과 기능"], ["README.md", "사용 방법"]]
+      : [["main.py", "프로그램 시작과 메뉴"], ["README.md", "사용 방법"]];
+    for (const [path, purpose] of def) plan.push({ path, purpose });
+    log("warn", "설계서에서 파일 목록을 못 받아서 기본 구성으로 진행할게요.");
+  }
+  const name = /^[a-z0-9][a-z0-9._-]{0,40}$/.test(String(d.project_name || "")) ? d.project_name : "my-project";
+  S.project = name;
+  const design = String(d.design_markdown || "");
+  entryHint = safePath(d.entry);
+  reports["1_기획설계서.md"] = `# 요청\n${idea}\n\n# 질의응답\n${qa.join("\n") || "(없음)"}\n\n${design}\n\n## 파일 목록\n` + plan.map(x => `- ${x.path} | ${x.purpose}`).join("\n");
+  end(P, "done", "설계서 작성");
+  log("ok", `설계 완료. 파일 ${plan.length}개를 만들 거예요.`);
+  return { design, plan };
+}
+
+async function stepDevelop({ design, plan }) {
+  S.step = 2;
+  const planText = plan.map(x => `- ${x.path} | ${x.purpose}`).join("\n");
+  for (const [i, f] of plan.entries()) {
+    work(D, `(${i + 1}/${plan.length}) ${f.path}`);
+    const text = await ask(D, `${ROLE[D]}
+설계서:
+${design}
+
+전체 파일 목록:
+${planText}
+
+지금까지 작성된 파일:
+${bundle()}
+
+지금 작성할 파일: ${f.path}
+역할: ${f.purpose}
+
+규칙:
+${KIND === "web" ? WEB_DEV_RULES : `- 다른 파일과 함수 이름·import 가 정확히 맞아야 합니다. 표준 라이브러리만 쓰세요.
+- input() 대기나 무한 루프는 if __name__ == "__main__": 아래에만 두세요.`}
+- 비밀번호·키를 코드에 쓰지 마세요.
+설명 없이 ${f.path} 파일의 전체 내용만 출력하세요.`);
+    files[f.path] = stripFence(text);
+  }
+  end(D, "done", "코드 작성");
+  log("ok", `파일 ${plan.length}개 작성 완료`);
+}
+
+function keyError(text) {
+  const lines = String(text).split("\n").map(l => l.trim()).filter(Boolean);
+  return ([...lines].reverse().find(l => /(Error|Exception|assert|FAIL)/.test(l)) || lines[lines.length - 1] || "").slice(0, 160);
+}
+async function askFiles(prompt, label) {
+  // 개발 팀에게 {"files":[...]} 를 받음. 비었으면 형식만 다시 맞춰 달라고 한 번 더
+  const pick = r => {
+    const out = {};
+    for (const f of (r && Array.isArray(r.files) ? r.files : [])) {
+      const p = safePath(f && f.path);
+      if (p && typeof f.content === "string" && f.content.trim()) out[p] = stripFence(f.content);
+    }
+    return out;
+  };
+  work(D, label);
+  let r = await ask(D, prompt, { json: true });
+  let got = pick(r);
+  if (!Object.keys(got).length) {
+    log("warn", "수정안 형식이 맞지 않아서 다시 정리해 달라고 할게요.");
+    work(D, "형식 다시 맞추는 중");
+    r = await ask(D, prompt + `\n\n주의: 지난번 답은 형식이 맞지 않았어요. 반드시 {"cause": "...", "files": [{"path": "...", "content": "파일 전체 내용"}]} JSON 하나만 답하세요.`, { json: true });
+    got = pick(r);
+  }
+  end(D, "done", "수정");
+  return { files: got, cause: r && r.cause };
+}
+
+async function testAndFix(design, label) {
+  const history = [];
+  for (let round = 0; round <= MAX_FIX; round++) {
+    work(T, round === 0 && label ? label : `${KIND === "web" ? "브라우저 테스트" : "테스트 실행"} ${round + 1}회차`);
+    if (KIND !== "web" && !worker) log("info", "테스트 장비(브라우저 속 파이썬)를 준비해요. 처음엔 조금 걸려요.");
+    const last = KIND === "web" ? await webCheck() : summarizeTests(await runTests());
+    reports["3_테스트결과.md"] = (reports["3_테스트결과.md"] || "# 테스트 결과\n") + `\n## ${round + 1}회차: ${last.pass ? "통과" : "실패"}\n\`\`\`\n${last.text}\n\`\`\`\n`;
+    if (last.pass) { end(T); log("ok", `모든 테스트 통과! (${KIND === "web" ? last.total : last.total + "개"})`); return "PASS"; }
+    if (history.length) history[history.length - 1] += ` → 결과: 여전히 실패 (${keyError(last.text)})`;
+    end(T, "error", "테스트 실패");
+    log("error", "테스트 실패: " + keyError(last.text).slice(0, 90));
+    if (round === MAX_FIX) break;
+
+    let diagnosis = "";
+    if (round >= 1) {   // 두 번째 실패부터는 테스트 팀이 원인 분석 회의
+      work(T, "원인 분석 회의");
+      diagnosis = await ask(T, `${ROLE[T]}
+설계서:
+${design}
+
+현재 코드와 테스트:
+${bundle()}
+
+이번 실행 결과 (실패):
+${last.text}
+
+지금까지 시도한 수정 (모두 실패):
+${history.join("\n") || "(없음)"}
+
+개발 팀이 여러 번 고쳤는데도 실패하고 있어요. 고치지 말고 원인만 짧게 분석하세요.
+형식: 원인 / 누구 잘못(코드·테스트) / 고칠 파일 / 고칠 방법 / 이전 시도가 왜 실패했는지`, { tier: "default" });
+      end(T, "done", "원인 분석");
+      log("info", "테스트 팀 분석: " + (diagnosis.split("\n").find(l => l.trim()) || "").slice(0, 80));
+      reports["3_테스트결과.md"] += `\n### 원인 분석\n${diagnosis}\n`;
+    }
+    const fix = await askFiles(`${ROLE[D]}
+설계서:
+${design}
+
+현재 코드와 테스트:
+${bundle()}
+
+테스트 실행 결과 (실패):
+${last.text}
+${diagnosis ? `\n테스트 팀의 원인 분석 (이걸 따르세요):\n${diagnosis}\n` : ""}${history.length ? `\n이미 시도했지만 실패한 수정 (같은 방법 반복 금지):\n${history.join("\n")}\n` : ""}
+실패 원인을 찾아 고치세요. 코드가 틀렸으면 코드를, 테스트가 설계와 다르게 잘못됐으면 테스트를 고치세요.
+웹사이트라면 브라우저 에러 메시지와 빠진 파일을 보고 HTML/CSS/JS 를 고치세요 (없는 파일은 새로 만들어도 됩니다).
+바뀌는 파일만, 각 파일의 전체 내용으로 주세요.
+JSON 으로만 답하세요: {"cause": "원인 한두 줄", "files": [{"path": "경로", "content": "파일 전체 내용"}]}`, `고치는 중 (${round + 1}/${MAX_FIX})`);
+    const changed = Object.keys(fix.files);
+    if (!changed.length) {
+      history.push(`${round + 1}회차: 수정안을 형식에 맞게 못 냄`);
+      log("warn", "이번 수정안은 못 읽었어요. 다음 회차에 다시 시도할게요.");
+      continue;
+    }
+    Object.assign(files, fix.files);
+    history.push(`${round + 1}회차: ${changed.join(", ")} 수정` + (fix.cause ? ` (생각한 원인: ${String(fix.cause).slice(0, 80)})` : ""));
+    log("info", "고친 파일: " + changed.join(", "));
+  }
+  return "FAIL";
+}
+
+async function stepTest(design) {
+  S.step = 3;
+  if (KIND === "web") return testAndFix(design, "브라우저 테스트 1회차");
+  work(T, "테스트 작성");
+  const t = await ask(T, `${ROLE[T]}
+설계서:
+${design}
+
+프로젝트 코드:
+${bundle()}
+
+이 프로젝트의 테스트를 작성하세요.
+규칙:
+- 파일은 tests/ 폴더 아래에만 (예: tests/test_core.py). 함수 이름은 test_ 로 시작.
+- 순수 assert 로 쓰세요. 예외 확인은 pytest.raises 를 써도 됩니다. monkeypatch 금지. 필요하면 tmp_path 인자를 쓰세요.
+- 프로젝트 폴더가 import 경로에 있으니 프로젝트 기준으로 import 하세요. 실제 코드에 있는 함수만 쓰세요.
+- 인터넷, input() 대기, 실제 파일 삭제 금지. 각 테스트는 빨리 끝나야 합니다. 핵심 기능마다 1~3개.
+JSON 으로만 답하세요: {"files": [{"path": "tests/test_core.py", "content": "파일 전체 내용"}]}`, { json: true });
+  let n = 0;
+  for (const f of (t && Array.isArray(t.files) ? t.files : [])) {
+    const p = safePath(f && f.path);
+    if (p && p.startsWith("tests/") && typeof f.content === "string") { files[p] = stripFence(f.content); n++; }
+  }
+  end(T, "done", "테스트 작성");
+  if (!n) { log("warn", "테스트 파일을 만들지 못했어요."); return "SKIPPED"; }
+  log("info", `테스트 파일 ${n}개 작성`);
+  return testAndFix(design);
+}
+
+async function review(design, p, label) {
+  work(Q, label);
+  const r = await ask(Q, `${ROLE[Q]}
+설계서:
+${design}
+프로젝트의 다른 파일: ${Object.keys(files).filter(x => x !== p).join(", ")}
+
+검토할 파일 (${p}):
+${files[p]}
+
+보안 관점에서 검토하세요: 입력값 검증, XSS(innerHTML 에 사용자 입력), 외부 스크립트, 인젝션(SQL·명령어·경로), 코드에 박힌 비밀정보, 위험한 함수(eval, exec, pickle, shell=True 등),
+에러 메시지로 민감정보 노출, 파일 경로 조작.
+문제를 찾으면 FAIL 만 주지 말고 반드시 fixed_content 에 고친 전체 파일을 주세요. 고쳤으면 PASS 입니다.
+함수 이름과 정상 동작은 바꾸지 마세요 (테스트가 깨집니다). 주석 부족·스타일은 FAIL 사유가 아닙니다.
+JSON 으로만 답하세요:
+{"issues": ["발견한 문제와 조치 (없으면 빈 배열)"], "verdict": "PASS 또는 FAIL (고쳤는데도 심각한 문제가 남았을 때만 FAIL)", "fixed_content": "고친 전체 파일 또는 null"}`, { json: true });
+  const verdict = r && /^(PASS|FAIL)$/.test(String(r.verdict).toUpperCase()) ? String(r.verdict).toUpperCase() : "UNKNOWN";
+  let changed = false;
+  if (r && typeof r.fixed_content === "string" && r.fixed_content.trim()) {
+    const fixed = stripFence(r.fixed_content);
+    if (fixed !== files[p]) { files[p] = fixed; changed = true; }
+  }
+  return { verdict, changed, issues: r && Array.isArray(r.issues) ? r.issues.map(String) : [] };
+}
+
+async function stepSecurity(design) {
+  S.step = 4;
+  const targets = Object.keys(files).filter(p => !p.startsWith("tests/") && (KIND === "web" ? /\.(html?|js)$/i.test(p) : p.endsWith(".py")));
+  const verdicts = [], parts = [];
+  let modified = false;
+  for (const [i, p] of targets.entries()) {
+    let r = await review(design, p, `(${i + 1}/${targets.length}) ${p}`);
+    if (r.changed) { modified = true; log("info", `보안 팀이 ${p} 를 고쳤어요.`); }
+    const notes = [`1차 검토: ${r.verdict}\n` + (r.issues.length ? r.issues.map(x => `- ${x}`).join("\n") : "문제 없음")];
+    for (let a = 1; a <= MAX_SEC_FIX && r.verdict === "FAIL"; a++) {
+      log("warn", `${p}: 보안 문제 → 개발 팀이 고치고 다시 검사할게요 (${a}/${MAX_SEC_FIX})`);
+      const fix = await askFiles(`${ROLE[D]}
+설계서:
+${design}
+
+보안 팀이 이 파일에서 문제를 찾았어요. 지적된 문제를 모두 고치세요.
+보안 팀 지적:
+${r.issues.join("\n") || "(자세한 내용 없음 — 위험한 부분을 스스로 찾아 고치세요)"}
+
+고칠 파일 (${p}):
+${files[p]}
+
+함수 이름과 정상 동작은 그대로 두세요 (테스트가 깨집니다).
+JSON 으로만 답하세요: {"cause": "무엇을 고쳤는지", "files": [{"path": "${p}", "content": "고친 전체 파일"}]}`, `보안 지적 고치는 중 ${p}`);
+      if (fix.files[p] && fix.files[p] !== files[p]) { files[p] = fix.files[p]; modified = true; }
+      r = await review(design, p, `다시 검사 ${p}`);
+      if (r.changed) modified = true;
+      notes.push(`${a + 1}차 검토 (수정 후): ${r.verdict}\n` + (r.issues.length ? r.issues.map(x => `- ${x}`).join("\n") : "문제 없음"));
+    }
+    if (r.verdict === "FAIL") log("error", `${p}: 고쳐 봤지만 심각한 보안 문제가 남아 있어요.`);
+    else if (notes.length > 1) log("ok", `${p}: 고쳐서 보안 검사 통과!`);
+    verdicts.push(r.verdict);
+    parts.push(`## ${p} — ${r.verdict}\n\n` + notes.join("\n\n"));
+  }
+  const overall = verdicts.includes("FAIL") ? "FAIL" : verdicts.includes("UNKNOWN") ? "UNKNOWN" : "PASS";
+  reports["4_보안검토보고서.md"] = `# 보안 판정: ${overall}\n\n` + parts.join("\n\n");
+  end(Q, overall === "FAIL" ? "error" : "done", "보안 검토");
+  return { overall, modified };
+}
+
+
+/* ── 디자인 팀 (웹사이트만): 기본 테마 + 팔레트 + 약간의 보정 → 다시 테스트 → 고장나면 되돌리기 ── */
+const THEME_CSS = "/* ===== 기본 테마 (AI 개발팀 디자인 팀) — 깔끔한 모던 앱 =====\n   색은 맨 위 변수만 바꾸면 전체가 바뀌어요. */\n:root {\n  --bg: {bg}; --surface: #ffffff; --ink: #16181d; --muted: #6b7280; --line: #ebe7e3; --field: #f7f5f3;\n  --accent: {accent}; --accent-hover: {accent-hover}; --accent-soft: {accent-soft}; --accent-ink: #ffffff;\n  --danger: #e5484d; --danger-soft: #fdecec;\n  --radius: 20px; --radius-sm: 12px;\n  --shadow: 0 1px 2px rgba(16, 18, 27, .04), 0 12px 32px -8px rgba(16, 18, 27, .10);\n  --font: \"Pretendard\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, -apple-system, \"Segoe UI\", sans-serif;\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n    --bg: {dark-bg}; --surface: #1b1d23; --ink: #eef0f4; --muted: #9aa1ad; --line: #2b2f38; --field: #23262d;\n    --accent: {dark-accent}; --accent-hover: {dark-accent-hover}; --accent-soft: {dark-accent-soft}; --accent-ink: #111214;\n    --danger: #f2777a; --danger-soft: #3a1d1f;\n    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px -8px rgba(0, 0, 0, .5);\n  }\n}\n*, *::before, *::after { box-sizing: border-box; }\nhtml { -webkit-text-size-adjust: 100%; }\nbody {\n  margin: 0 auto; max-width: 640px; padding: 56px 20px 80px; min-height: 100vh;\n  background: radial-gradient(1200px 400px at 50% -120px, var(--accent-soft), transparent 70%), var(--bg);\n  color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased;\n}\n/* ── 글자 ── */\nh1, h2, h3, h4 { color: var(--ink); font-family: var(--font); }\nh1 { font-size: clamp(28px, 7vw, 36px); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 6px; font-weight: 800; }\nh1 + p, header p { color: var(--muted); margin: 0 0 28px; }\nh2 { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; margin: 28px 0 10px; }\nh3 { font-size: 17px; margin: 18px 0 8px; }\np { margin: 0 0 12px; }\na { color: var(--accent); text-underline-offset: 3px; }\nheader { margin-bottom: 24px; }\nsmall, .muted, .hint { color: var(--muted); font-size: 14px; }\n/* ── 카드: 본문 덩어리들은 흰 카드로 ── */\nmain, section, article, aside, .card, body > form, body > div > form, body > div > section {\n  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);\n  box-shadow: var(--shadow); padding: 22px; margin: 0 0 16px;\n}\nmain > :first-child, section > :first-child, article > :first-child, .card > :first-child, form > :first-child { margin-top: 0; }\nmain section, main article, main aside, main form, section section, section form, .card .card, .card form {\n  background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 16px;\n}\n/* ── 입력 폼: 라벨은 위, 칸은 넓게, 버튼은 끝에 ── */\nform { display: grid; grid-template-columns: 1fr; gap: 6px 10px; }\nform label { margin-top: 8px; }\nform > label + input, form > label + select, form > label + textarea { margin-top: -2px; }\nform > button, form > input[type=submit] { margin-top: 12px; }\nlabel { font-weight: 600; font-size: 13px; color: var(--muted); }\ninput, select, textarea {\n  width: 100%; font: inherit; color: inherit; background: var(--field); border: 1.5px solid transparent;\n  border-radius: var(--radius-sm); min-height: 48px; padding: 11px 14px; outline: none;\n  transition: border-color .15s, box-shadow .15s, background .15s; appearance: none; -webkit-appearance: none;\n}\nselect {\n  padding-right: 40px; cursor: pointer;\n  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);\n  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat;\n}\ntextarea { min-height: 110px; resize: vertical; }\ninput::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }\ninput:hover, select:hover, textarea:hover { border-color: var(--line); }\ninput:focus, select:focus, textarea:focus { border-color: var(--accent); background-color: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }\ninput[type=checkbox], input[type=radio] {\n  width: 22px; height: 22px; min-height: 0; padding: 0; flex: none; cursor: pointer; appearance: auto; -webkit-appearance: auto;\n  accent-color: var(--accent);\n}\ninput[type=range] { accent-color: var(--accent); padding: 0; background: none; }\n/* ── 버튼 ── */\nbutton, input[type=button], input[type=submit], .button {\n  font: inherit; font-size: 15px; font-weight: 700; min-height: 48px; padding: 11px 20px; border-radius: var(--radius-sm);\n  border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; width: auto;\n  box-shadow: 0 6px 16px -6px var(--accent); transition: background .15s, transform .08s, box-shadow .15s;\n}\nform > button, form > input[type=submit] { width: 100%; }\nbutton:hover, input[type=button]:hover, input[type=submit]:hover { background: var(--accent-hover); }\nbutton:active { transform: scale(.98); box-shadow: none; }\nbutton:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }\nbutton:disabled { opacity: .45; cursor: not-allowed; }\n/* 목록·표 안의 작은 버튼(삭제 등)은 조용하게 */\nli button, td button, button.secondary, button[class*=delete], button[class*=remove], button[class*=del-], button[class*=edit] {\n  width: auto; background: transparent; color: var(--muted); border: 1.5px solid var(--line); box-shadow: none;\n  min-height: 34px; padding: 4px 12px; font-size: 13px; font-weight: 600; border-radius: 999px; flex: none;\n}\nli button:hover, td button:hover, button[class*=delete]:hover, button[class*=remove]:hover {\n  color: var(--danger); border-color: var(--danger); background: var(--danger-soft);\n}\n/* ── 목록: 한 줄 한 줄이 카드 ── */\nul, ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }\nli {\n  display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 0;\n  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-weight: 500;\n  transition: border-color .15s, box-shadow .15s, transform .15s;\n}\nli:hover { border-color: var(--accent-soft); box-shadow: var(--shadow); }\nli > span, li > label, li > p { flex: 1; margin: 0; overflow-wrap: anywhere; }\nli > button:first-of-type { margin-left: auto; }\n.done, .completed, .checked, li.done span, li.completed span { color: var(--muted); text-decoration: line-through; }\nul:empty::after, ol:empty::after {\n  content: \"아직 아무것도 없어요. 위에서 추가해 보세요 ✨\"; display: block; text-align: center;\n  color: var(--muted); padding: 32px 16px; border: 1.5px dashed var(--line); border-radius: 14px; font-weight: 400;\n}\n/* ── 표 ── */\ntable { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface);\n  border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }\nth, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }\nth { font-size: 12px; color: var(--muted); font-weight: 700; background: var(--field); }\ntr:last-child td { border-bottom: 0; }\ntd { font-variant-numeric: tabular-nums; }\n/* ── 기타 ── */\nbody > div:not(:empty) { margin-bottom: 16px; }\nhr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }\nfooter { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }\nimg { max-width: 100%; height: auto; border-radius: 14px; }\n::selection { background: var(--accent-soft); }\n@media (max-width: 600px) {\n  body { padding: 32px 16px 64px; }\n  main, section, article, aside, .card, body > form, body > div > form { padding: 18px; }\n}\n@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }\n";
+const PALETTES = {"coral": {"desc": "따뜻하고 친근한 분홍·산호색 (일상, 메모, 할 일, 기록)", "light": {"bg": "#fbf6f3", "accent": "#e0567a", "accent-hover": "#c9446a", "accent-soft": "#fde4ec"}, "dark": {"bg": "#16121a", "accent": "#f2789a", "accent-hover": "#f591ad", "accent-soft": "#3b2130"}}, "ocean": {"desc": "차분하고 믿음직한 파랑 (공부, 업무, 정보, 계산기)", "light": {"bg": "#f3f6fb", "accent": "#2f6fed", "accent-hover": "#2459c8", "accent-soft": "#e2ebfd"}, "dark": {"bg": "#0f141c", "accent": "#5b8ff5", "accent-hover": "#7aa6f7", "accent-soft": "#1c2a45"}}, "forest": {"desc": "편안한 초록 (건강, 습관, 운동, 가계부, 자연)", "light": {"bg": "#f3f8f4", "accent": "#1f9d6a", "accent-hover": "#17815a", "accent-soft": "#dcf3e8"}, "dark": {"bg": "#0f1713", "accent": "#3cc58c", "accent-hover": "#5ad3a0", "accent-soft": "#173527"}}, "sunset": {"desc": "활기찬 주황 (게임, 퀴즈, 음식, 이벤트)", "light": {"bg": "#fdf6ef", "accent": "#ea7a1a", "accent-hover": "#cc6511", "accent-soft": "#fde7d2"}, "dark": {"bg": "#1a140e", "accent": "#f59a4a", "accent-hover": "#f7ae6b", "accent-soft": "#3d2714"}}, "grape": {"desc": "세련된 보라 (창작, 음악, 일기, 감성)", "light": {"bg": "#f6f4fd", "accent": "#7356f0", "accent-hover": "#5d42d6", "accent-soft": "#e9e4fd"}, "dark": {"bg": "#13111c", "accent": "#9a84f7", "accent-hover": "#ad9bf8", "accent-soft": "#2a2349"}}, "ink": {"desc": "깔끔한 무채색 + 진한 남색 (포트폴리오, 문서, 미니멀)", "light": {"bg": "#f6f6f4", "accent": "#23324a", "accent-hover": "#16213a", "accent-soft": "#e3e6ec"}, "dark": {"bg": "#111214", "accent": "#c9d3e6", "accent-hover": "#e0e6f2", "accent-soft": "#262b35"}}};
+const LAYOUT_PROPS = /^(display|flex(-\w+)?|grid(-\w+)?|gap|row-gap|column-gap|align-\w+|justify-\w+|place-\w+|order|position|top|right|bottom|left|inset|z-index|overflow(-\w)?|visibility|opacity|cursor|float|clear|text-align|white-space|text-decoration(-\w+)?|aspect-ratio|object-fit|transform|content|width|min-width|max-width|height|min-height|max-height|list-style(-\w+)?)$/i;
+const BASE_TAGS = new Set(["html","body","h1","h2","h3","h4","h5","h6","p","a","button","input","select","textarea","form","label","ul","ol","li","table","th","td","tr","header","footer","main","section","article","aside","nav","hr","small","span","div","img"]);
+const CONTROL_SEL = /\b(input|select|textarea|button)\b|#\w*(btn|button|input)\b|\.\w*(btn|button|input)\b/i;
+function onlyBaseTags(sel) {
+  const words = sel.match(/[A-Za-z][\w-]*|[#.][\w-]+|:[\w-]+(?:\([^)]*\))?/g) || [];
+  return words.length > 0 && words.every(w => BASE_TAGS.has(w.toLowerCase()) || w.startsWith(":"));
+}
+function formSelectors(html) {
+  const out = new Set();
+  for (const tag of String(html).match(/<form\b[^>]*>/gi) || []) {
+    const id = tag.match(/\bid\s*=\s*["']([^"']+)/i); if (id) out.add("#" + id[1]);
+    const cl = tag.match(/\bclass\s*=\s*["']([^"']+)/i); if (cl) cl[1].split(/\s+/).forEach(c => c && out.add("." + c));
+  }
+  return out;
+}
+function tidyDevCss(css, forms) {
+  // 개발 팀 CSS 정리: 기본 태그 규칙·폼 규칙은 지우고, 나머지는 '배치' 속성만 남김 (색·모양은 theme.css)
+  css = String(css || "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const out = [];
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function rules(text, indent) {
+    let pos = 0;
+    for (;;) {
+      const m = /([^{}]+)\{/.exec(text.slice(pos));
+      if (!m) return;
+      const sel = m[1].trim();
+      let i = pos + m.index + m[0].length, depth = 1; const start = i;
+      while (i < text.length && depth) { if (text[i] === "{") depth++; else if (text[i] === "}") depth--; i++; }
+      const inner = text.slice(start, i - 1); pos = i;
+      if (sel.startsWith("@media")) { out.push(`${indent}${sel} {`); rules(inner, indent + "  "); out.push(`${indent}}`); continue; }
+      if (sel.startsWith("@") || onlyBaseTags(sel)) continue;
+      if (forms && [...forms].some(f => sel.split(",").some(part => new RegExp(esc(f) + "(?![\\w-])\\s*$").test(part.trim())))) continue;
+      const keep = [];
+      for (const decl of inner.split(";")) {
+        const k = decl.indexOf(":"); if (k < 0) continue;
+        const prop = decl.slice(0, k).trim(), val = decl.slice(k + 1).trim();
+        if (!LAYOUT_PROPS.test(prop)) continue;
+        if (/^(width|height|min-height)$/i.test(prop) && CONTROL_SEL.test(sel)) continue;
+        keep.push(`${prop}: ${val}`);
+      }
+      if (keep.length) out.push(`${indent}${sel} { ${keep.join("; ")}; }`);
+    }
+  }
+  rules(css, "");
+  return "/* 개발 팀 CSS — 배치만 남겼어요 (색·글꼴·모양은 theme.css) */\n" + out.join("\n").replace(/@media[^{]+\{\s*\}/g, "").trim() + "\n";
+}
+function buildTheme(name) {
+  const pal = PALETTES[name] || PALETTES.coral;
+  let css = THEME_CSS;
+  for (const [k, v] of Object.entries(pal.light)) css = css.split("{" + k + "}").join(v);
+  for (const [k, v] of Object.entries(pal.dark)) css = css.split("{dark-" + k + "}").join(v);
+  return css;
+}
+function cleanExtra(css) {
+  css = String(css || "").replace(/@import[^;]*;/gi, "").replace(/url\(\s*['"]?(https?:)?\/\/[^)]*\)/gi, "none");
+  const out = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim(), body = m[2].trim();
+    if (!sel || sel.startsWith("@") || /^\s*(html|body|:root|\*)\b/i.test(sel)) continue;
+    out.push(`${sel} { ${body} }`);
+  }
+  return out.slice(0, 80).join("\n");
+}
+function linkStyles(html) {
+  if (html.includes("theme.css") && html.includes("design.css")) return html;
+  let tags = '<link rel="stylesheet" href="theme.css">\n<link rel="stylesheet" href="design.css">\n';
+  if (!/<meta[^>]+name=["']viewport/i.test(html)) tags = '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + tags;
+  const i = html.search(/<\/head>/i);
+  if (i >= 0) return html.slice(0, i) + tags + html.slice(i);
+  const b = html.search(/<body[^>]*>/i);
+  return b >= 0 ? html.slice(0, b) + tags + html.slice(b) : tags + html;
+}
+async function stepDesign(design, test) {
+  S.step = 5;
+  if (KIND !== "web") { log("info", "파이썬 프로그램이라 디자인 단계는 건너뛸게요."); return test; }
+  if (test === "SKIPPED") { log("warn", "테스트를 못 해서 디자인 변경은 건너뛸게요."); return test; }
+  work(DS, "팔레트 고르는 중");
+  const menu = Object.entries(PALETTES).map(([k, v]) => `- ${k}: ${v.desc}`).join("\n");
+  const r = await ask(DS, `${ROLE[DS]}
+설계서:
+${design}
+
+지금 웹사이트 코드:
+${bundle(p => /\.(html?|css|js)$/i.test(p))}
+
+이 웹사이트에는 잘 다듬어진 기본 테마(버튼·입력칸·목록·카드·표·다크 모드)가 자동으로 입혀져요. 당신은 두 가지만 하면 돼요.
+1. 사이트 주제에 가장 어울리는 색 팔레트를 하나 고르세요:
+${menu}
+2. 이 사이트만의 보정 CSS 를 조금 쓰세요 (없어도 돼요, 최대 30줄).
+   - HTML 에 실제로 있는 id·class 만. body, html, :root, * 는 건드리지 마세요.
+   - 색은 var(--accent), var(--accent-soft), var(--muted), var(--line), var(--surface) 같은 변수만.
+   - 예: 통계 숫자를 크게, 완료된 항목 흐리게, 진행 막대 모양. 외부 주소 금지.
+JSON 으로만 답하세요: {"palette": "이름", "extra_css": "보정 CSS (없으면 빈 문자열)"}`, { json: true });
+  let palette = String((r && r.palette) || "").toLowerCase().trim();
+  if (!PALETTES[palette]) palette = "coral";
+  const snapshot = { ...files };
+  files["theme.css"] = buildTheme(palette);
+  files["design.css"] = `/* 디자인 팀 보정 — 팔레트: ${palette} */\n` + cleanExtra(r && r.extra_css) + "\n";
+  if (files["index.html"] != null) files["index.html"] = linkStyles(files["index.html"]);
+  let forms = new Set();
+  for (const [p, c] of Object.entries(files)) if (/\.html?$/i.test(p)) formSelectors(c).forEach(f => forms.add(f));
+  for (const p of Object.keys(files)) if (/\.css$/i.test(p) && p !== "theme.css" && p !== "design.css") files[p] = tidyDevCss(files[p], forms);
+  end(DS, "done", `${palette} 팔레트 적용`);
+  log("info", `디자인 팀: '${palette}' 팔레트 + 기본 테마를 입혔어요.`);
+  const res = await testAndFix(design, "디자인 후 브라우저 테스트");
+  if (res !== "FAIL") { log("ok", "디자인 완료! 예뻐졌어요 ✨"); end(DS, "done", "디자인 완료"); return res; }
+  for (const k of Object.keys(files)) if (!(k in snapshot)) delete files[k];
+  Object.assign(files, snapshot);
+  log("warn", "디자인을 바꿨더니 사이트가 고장나서, 디자인 전 상태로 되돌렸어요.");
+  end(DS, "error", "되돌림");
+  return test;
+}
+
+async function stepPack(test, security) {
+  S.step = 6; work(G, "zip 으로 포장 중");
+  if (typeof JSZip === "undefined") throw new Stop("압축 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
+  const launch = makeLaunchers(S.project, entryHint);
+  for (const [p, c] of Object.entries(launch.out)) if (!(p in files)) files[p] = c;
+  if (KIND === "web") log("ok", "웹사이트 완성! 아래 미리보기에서 바로 써 보세요. 받은 zip 의 index.html 을 더블클릭해도 열려요.");
+  else if (launch.entry) log("ok", `더블클릭 실행 파일을 넣었어요 (run.bat, run.command) → ${launch.entry}`);
+  else log("warn", "실행할 파이썬 파일을 찾지 못해서 run.bat 은 넣지 않았어요.");
+  const zip = new JSZip(), root = zip.folder(S.project);
+  for (const [p, c] of Object.entries(files))
+    root.file(p, c, /\.(sh|command)$/.test(p) ? { unixPermissions: "755" } : {});
+  const rep = root.folder("보고서");
+  for (const [p, c] of Object.entries(reports)) rep.file(p, c);
+  zipBlob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", platform: "UNIX" });
+  zipName = S.project + ".zip";
+  await sleep(600);
+  end(G, "done", "포장 완료");
+  S.summary = { test, security };
+  S.download = true;
+  showFiles();
+  showPreview();
+  document.getElementById("shareBtn").hidden = !canShareZip();
+  log("ok", `${zipName} 포장 완료! 아래 버튼으로 받으세요.`);
+}
+
+/* ── 전체 흐름 ── */
+async function start() {
+  if (busy) return; busy = true;
+  Object.assign(S, { running: true, project: "", step: 0, teams: {}, log: [], waiting: null, summary: null, download: false });
+  files = {}; reports = {}; zipBlob = null; dlMsgSet = false; entryHint = null;
+  usage.input = usage.output = usage.calls = 0; showUsage();
+  document.getElementById("dlMsg").textContent = "";
+  document.getElementById("files").innerHTML = "";
+  document.getElementById("viewer").hidden = true;
+  document.getElementById("previewPanel").hidden = true;
+  try {
+    const kind = await askUser("choice", "무엇을 만들까요?", ["웹사이트 (브라우저에서 바로 열림, 추천)", "파이썬 프로그램"]);
+    KIND = kind === "2" ? "python" : "web";
+    ROLE[D] = KIND === "web"
+      ? "당신은 실용적인 시니어 프론트엔드 개발자입니다. 실제로 동작하는 깔끔한 HTML/CSS/JavaScript 와 한국어 주석을 씁니다."
+      : "당신은 실용적인 시니어 파이썬 개발자입니다. 실제로 실행되는 읽기 쉬운 코드와 한국어 주석을 씁니다.";
+    const idea = await askUser("text", KIND === "web"
+      ? "어떤 웹사이트를 만들까요? (예: 할 일 목록, 단어 암기장, 가계부, 타자 연습)"
+      : "어떤 프로그램을 만들까요? (예: 할 일 목록, 단어장, 가계부)");
+    log("info", "요청: " + idea);
+    const plan = await stepPlan(idea);
+    currentDesign = plan.design; reviewsDone = 0;
+    await stepDevelop(plan);
+    let test = await stepTest(plan.design);
+    const sec = await stepSecurity(plan.design);
+    if (sec.modified && test !== "SKIPPED") { log("info", "보안 수정 후 테스트를 다시 돌려요"); test = await testAndFix(plan.design, "보안 수정 후 재테스트"); }
+    test = await stepDesign(plan.design, test);
+    await stepPack(test, sec.overall);
+  } catch (e) {
+    const msg = e instanceof Stop ? e.message : "예상 못한 문제가 생겼어요: " + (e && e.message || e);
+    log("error", msg);
+    for (const [k, t] of Object.entries(S.teams)) if (t.state === "working") end(k, "error");
+    if (Object.keys(files).length) { try { await stepPack(S.summary?.test || "SKIPPED", "UNKNOWN"); } catch (_) {} }
+  }
+  S.running = false; busy = false;
+  document.getElementById("newBtn").hidden = false;
+}
+
+/* ── 결과물 보기 / 다운로드 ── */
+function showFiles() {
+  const box = document.getElementById("files");
+  box.innerHTML = "";
+  const all = [...Object.keys(files), ...Object.keys(reports).map(r => "보고서/" + r)];
+  for (const p of all) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = p;
+    b.onclick = () => {
+      const v = document.getElementById("viewer");
+      v.hidden = false;
+      document.getElementById("viewerName").textContent = p;
+      document.getElementById("viewerCode").textContent = p.startsWith("보고서/") ? reports[p.slice(4)] : files[p];
+      v.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    box.append(b);
+  }
+}
+function dlSay(t) { dlMsgSet = true; document.getElementById("dlMsg").textContent = t; }
+document.getElementById("dlBtn").onclick = () => {
+  if (!zipBlob) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zipBlob); a.download = zipName; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  dlSay(`${zipName} 를 다운로드했어요. (폰은 '내 파일' 앱의 다운로드 폴더에 있어요)`);
+};
+// 공유: 파일 앱·카톡 등으로 바로 보내기 (공유를 지원하는 기기에서만 버튼이 보임)
+function canShareZip() {
+  try { return !!(zipBlob && navigator.canShare && navigator.canShare({ files: [new File([zipBlob], zipName, { type: "application/zip" })] })); }
+  catch (_) { return false; }
+}
+document.getElementById("shareBtn").onclick = async () => {
+  if (!zipBlob) return;
+  try {
+    await navigator.share({ files: [new File([zipBlob], zipName, { type: "application/zip" })], title: zipName });
+    dlSay(`${zipName} 를 공유했어요.`);
+  } catch (err) { dlSay(err && err.name === "AbortError" ? "공유를 취소했어요." : "공유하지 못했어요. 다운로드 버튼을 써 주세요."); }
+};
+document.getElementById("reloadPreview").onclick = () => showPreview();
+document.getElementById("newBtn").onclick = () => { document.getElementById("newBtn").hidden = true; start(); };
+
+/* ── Claude API (내 키로 브라우저에서 바로 호출) ── */
+const API_URL = "https://api.anthropic.com/v1/messages";
+const API_VERSION = "2026-10-21";
+const FALLBACK_MODELS = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"];
+const usage = { input: 0, output: 0, calls: 0 };
+function store() { try { return localStorage.getItem("aidev.remember") === "0" ? sessionStorage : localStorage; } catch (_) { return null; } }
+function getKey() { try { return localStorage.getItem("aidev.key") || sessionStorage.getItem("aidev.key") || ""; } catch (_) { return ""; } }
+function getModel() { try { return localStorage.getItem("aidev.model") || FALLBACK_MODELS[0]; } catch (_) { return FALLBACK_MODELS[0]; } }
+function apiHeaders(key) {
+  return { "x-api-key": key, "anthropic-version": API_VERSION, "content-type": "application/json",
+           "anthropic-dangerous-direct-browser-access": "true" };   // 내 키를 내 브라우저에서 쓰는 앱(BYOK)이라 켬
+}
+function apiError(status, body) {
+  const msg = (body && body.error && body.error.message) || `HTTP ${status}`;
+  const low = msg.toLowerCase();
+  if (status === 401 || status === 403) return { code: "bad_key", message: msg };
+  if (status === 429 || status === 529 || status === 503) return { code: "rate_limited", message: msg };
+  if (low.includes("credit") || low.includes("billing")) return { code: "no_credit", message: msg };
+  if (status === 404 || (status === 400 && low.includes("model"))) return { code: "bad_model", message: msg };
+  return { code: "api_error", message: msg };
+}
+async function callClaude(prompt, { maxTokens = 16000 } = {}) {
+  const key = getKey();
+  if (!key) throw { code: "bad_key", message: "API 키가 없어요" };
+  let r;
+  try {
+    r = await fetch(API_URL, { method: "POST", headers: apiHeaders(key),
+      body: JSON.stringify({ model: getModel(), max_tokens: maxTokens, messages: [{ role: "user", content: String(prompt) }] }) });
+  } catch (e) { throw { code: "network", message: "인터넷 연결을 확인해 주세요 (" + e.message + ")" }; }
+  const body = await r.json().catch(() => null);
+  if (!r.ok) throw apiError(r.status, body);
+  usage.input += (body.usage && body.usage.input_tokens) || 0;
+  usage.output += (body.usage && body.usage.output_tokens) || 0;
+  usage.calls++;
+  showUsage();
+  const text = (body.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return { text, truncated: body.stop_reason === "max_tokens" };
+}
+function parseJsonLoose(text) {
+  // JSON 만 달라고 했지만 앞뒤에 설명이나 ``` 가 붙을 때를 대비
+  const t = String(text).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  try { return JSON.parse(t); } catch (_) {}
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) {} }
+  return null;
+}
+// 링크 버전과 같은 모양(sample / sample.json)으로 만들어서 나머지 코드는 그대로 씀
+sample = async (prompt) => callClaude(prompt);
+sample.json = async (prompt) => {
+  const r = await callClaude(prompt + "\n\n(설명 없이 JSON 하나만 출력하세요.)");
+  const v = parseJsonLoose(r.text);
+  if (v === null) throw { code: "bad_json", message: "JSON 형식이 아니었어요" };
+  return v;
+};
+function showUsage() {
+  document.getElementById("usage").textContent =
+    `이번 작업: Claude ${usage.calls}번 호출 · 입력 ${usage.input.toLocaleString()} / 출력 ${usage.output.toLocaleString()} 토큰`;
+}
+
+/* ── 설정 화면 ── */
+const $ = id => document.getElementById(id);
+function keyMsg(t, err) { $("keyMsg").textContent = t; $("keyMsg").className = "settings-msg" + (err ? " err" : ""); }
+function fillModels(list, chosen) {
+  const sel = $("modelSel"); sel.innerHTML = "";
+  for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
+  sel.value = list.includes(chosen) ? chosen : list[0];
+}
+function openSettings(msg, isErr = true) {
+  $("settings").hidden = false;
+  $("keyIn").value = getKey();
+  try { $("keyRemember").checked = localStorage.getItem("aidev.remember") !== "0"; } catch (_) {}
+  if (!$("modelSel").options.length) fillModels(FALLBACK_MODELS, getModel());
+  keyMsg(msg || "", !!msg && isErr);
+  $("settings").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("gear").onclick = () => $("settings").hidden ? openSettings() : ($("settings").hidden = true);
+$("keyShow").onclick = () => { const i = $("keyIn"); i.type = i.type === "password" ? "text" : "password"; $("keyShow").textContent = i.type === "password" ? "보기" : "숨기기"; };
+$("modelLoad").onclick = async () => {
+  const key = $("keyIn").value.trim();
+  if (!key) return keyMsg("먼저 API 키를 넣어 주세요.", true);
+  keyMsg("모델 목록을 불러오는 중...");
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/models?limit=100", { headers: apiHeaders(key) });
+    const body = await r.json().catch(() => null);
+    if (!r.ok) { const e = apiError(r.status, body); return keyMsg(e.code === "bad_key" ? "키가 올바르지 않아요." : "불러오지 못했어요: " + e.message, true); }
+    const ids = (body.data || []).map(m => String(m.id)).filter(id => /^claude-/.test(id));
+    if (!ids.length) return keyMsg("쓸 수 있는 모델이 없어요.", true);
+    fillModels(ids, getModel());
+    keyMsg(`모델 ${ids.length}개를 불러왔어요. 키도 정상이에요 ✔`);
+  } catch (e) { keyMsg("인터넷 연결을 확인해 주세요.", true); }
+};
+$("keySave").onclick = () => {
+  const key = $("keyIn").value.trim();
+  if (!/^sk-ant-/.test(key)) return keyMsg("API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
+  try {
+    const remember = $("keyRemember").checked;
+    localStorage.setItem("aidev.remember", remember ? "1" : "0");
+    localStorage.removeItem("aidev.key"); sessionStorage.removeItem("aidev.key");
+    (remember ? localStorage : sessionStorage).setItem("aidev.key", key);
+    localStorage.setItem("aidev.model", $("modelSel").value || FALLBACK_MODELS[0]);
+  } catch (_) { return keyMsg("이 브라우저에서는 저장할 수 없어요 (사생활 보호 모드인지 확인).", true); }
+  $("settings").hidden = true;
+  S.model = getModel(); render(S);
+  if (!busy) start();
+};
+$("keyClear").onclick = () => {
+  try { localStorage.removeItem("aidev.key"); sessionStorage.removeItem("aidev.key"); } catch (_) {}
+  $("keyIn").value = ""; keyMsg("키를 지웠어요.");
+};
+
+/* ── 시작 ── */
+downloads = null;
+S.model = getModel();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if (getKey()) start(); else openSettings("처음이에요! Claude API 키를 넣으면 AI 직원들이 출근해요.", false);
+
+}
+</script>
+</body>
+</html>
