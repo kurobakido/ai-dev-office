@@ -62,6 +62,16 @@
   .settings button { font: inherit; font-size: 14px; min-height: 44px; padding: 8px 14px; border: 3px solid var(--ink); background: #fffaf0; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
   .settings button.main { background: #e0567a; color: #fff; }
   .settings-msg { font-size: 12px; margin-top: 8px; min-height: 1em; }
+  .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .engine { display: flex !important; gap: 8px; align-items: flex-start; border: 3px solid var(--ink); padding: 10px; background: #fff; cursor: pointer; margin: 0 !important; font-size: 13px !important; }
+  .engine:has(input:checked) { background: #ffe3ec; }
+  .engine small { color: #7a6a62; font-size: 11px; }
+  .howto { font-size: 12px; line-height: 1.7; background: #fff; border: 2px dashed #b9a99f; padding: 8px 10px; }
+  .howto ol { margin: 4px 0 0; padding-left: 20px; }
+  .howto code { background: #2b2433; color: #ffd36b; padding: 1px 5px; font-size: 11px; word-break: break-all; }
+  .settings button.small { min-height: 30px; padding: 2px 8px; font-size: 11px; box-shadow: 2px 2px 0 var(--ink); }
+  #claudeBox[hidden], #ollamaBox[hidden] { display: none; }
+  @media (max-width: 420px) { .engines { grid-template-columns: 1fr; } }
   .settings-msg.err { color: #b3261e; }
   .offline {
     margin-top: 12px; background: #ffe1e1; border: var(--px) solid var(--ink); padding: 12px 14px;
@@ -230,24 +240,53 @@
   <div class="top">
     <div>
       <div class="title"><b>■</b> AI 개발팀 오피스</div>
-      <div class="sub" id="sub">Claude API 버전 · 내 API 키로 일해요</div>
+      <div class="sub" id="sub">Claude API 또는 내 컴퓨터 Ollama 로 일해요</div>
       <div class="usage" id="usage"></div>
     </div>
     <div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div><button type="button" id="gear" class="gear" aria-label="API 설정">⚙ 설정</button></div>
     <div class="steps" id="steps"></div>
   </div>
   <div class="settings" id="settings" hidden>
-    <div class="settings-title">🔑 Claude API 설정</div>
-    <p class="settings-note">AI 직원들은 <b>내 Claude API 키</b>로 일해요. 쓴 만큼 API 요금이 나와요 (Claude 구독과 별도).<br>
-      키는 <b>이 기기의 브라우저에만</b> 저장되고, 깃허브나 다른 곳으로 보내지 않아요 (Claude API 에만 보내요).</p>
-    <label for="keyIn">API 키</label>
-    <div class="row"><input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."><button type="button" id="keyShow" class="sub">보기</button></div>
-    <label for="modelSel">모델</label>
-    <div class="row"><select id="modelSel"></select><button type="button" id="modelLoad" class="sub">목록 불러오기</button></div>
-    <label class="check"><input type="checkbox" id="keyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
-    <div class="row"><button type="button" id="keySave" class="main">저장하고 시작</button><button type="button" id="keyClear" class="sub">키 지우기</button></div>
+    <div class="settings-title">⚙ AI 엔진 설정</div>
+    <div class="engines" role="radiogroup" aria-label="AI 엔진">
+      <label class="engine"><input type="radio" name="engine" value="claude" checked>
+        <span><b>Claude API</b><br><small>폰·PC 모두 · 내 API 키 · 쓴 만큼 요금</small></span></label>
+      <label class="engine"><input type="radio" name="engine" value="ollama">
+        <span><b>내 컴퓨터 Ollama</b><br><small>PC 전용 · 무료 · 키 필요 없음</small></span></label>
+    </div>
+
+    <div id="claudeBox">
+      <p class="settings-note">AI 직원들이 <b>내 Claude API 키</b>로 일해요. 쓴 만큼 API 요금이 나와요 (Claude 구독과 별도).<br>
+        키는 <b>이 기기의 브라우저에만</b> 저장되고, Claude API 에만 보내요.</p>
+      <label for="keyIn">API 키</label>
+      <div class="row"><input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."><button type="button" id="keyShow" class="sub">보기</button></div>
+      <label for="modelSel">모델</label>
+      <div class="row"><select id="modelSel"></select><button type="button" id="modelLoad" class="sub">목록 불러오기</button></div>
+      <label class="check"><input type="checkbox" id="keyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
+      <p class="settings-note">키 발급: <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a> → API Keys. 공용 컴퓨터에서는 '기억하기'를 끄세요.</p>
+    </div>
+
+    <div id="ollamaBox" hidden>
+      <p class="settings-note"><b>Ollama 가 깔린 이 컴퓨터</b>에서만 돼요 (폰에서는 안 돼요). 요금 0원, 대신 컴퓨터 성능에 따라 느릴 수 있어요.</p>
+      <div class="howto">
+        <b>처음 한 번만 준비하기</b>
+        <ol>
+          <li><a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com</a> 에서 Ollama 설치</li>
+          <li>명령 프롬프트(cmd)에서 모델 받기: <code>ollama pull qwen2.5-coder:7b</code></li>
+          <li>이 사이트가 Ollama 를 쓸 수 있게 허용 (이 사이트 주소만 허용해요):<br>
+            <code id="originCmd"></code> <button type="button" id="copyCmd" class="sub small">복사</button></li>
+          <li>작업 표시줄 오른쪽 Ollama 아이콘 → <b>Quit</b> 으로 완전히 끈 뒤 다시 실행</li>
+          <li>아래 <b>연결 확인</b>을 누르고, 브라우저가 "로컬 네트워크 접근" 을 물으면 <b>허용</b></li>
+        </ol>
+      </div>
+      <label for="ollamaUrl">Ollama 주소</label>
+      <div class="row"><input id="ollamaUrl" type="text" spellcheck="false" value="http://localhost:11434"></div>
+      <label for="ollamaModel">모델</label>
+      <div class="row"><select id="ollamaModel"></select><button type="button" id="ollamaLoad" class="sub">연결 확인</button></div>
+    </div>
+
+    <div class="row" style="margin-top:12px"><button type="button" id="keySave" class="main">저장하고 시작</button><button type="button" id="keyClear" class="sub">키 지우기</button></div>
     <div class="settings-msg" id="keyMsg"></div>
-    <p class="settings-note">키 발급: <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a> → API Keys. 공용 컴퓨터에서는 '기억하기'를 끄세요.</p>
   </div>
   <div class="offline" id="offline" hidden>
     <div class="offline-title">🔌 Claude 와 연결되지 않았어요</div>
@@ -380,7 +419,7 @@ let lastBotState = {};
 function render(s) {
   const now = s.now || Date.now() / 1000;
   document.getElementById("sub").textContent =
-    (s.project ? `프로젝트: ${s.project} · ` : "") + (s.model ? `모델: ${s.model} · ` : "") + "내 API 키로 일해요";
+    (s.project ? `프로젝트: ${s.project} · ` : "") + (s.model ? `모델: ${s.model} · ` : "") + (typeof engineLabel === "function" ? engineLabel() : "");
 
   const chip = mode === "connecting" ? ["end", "연결 안 됨"] : mode === "lost" ? ["end", "프로그램 종료"]
              : s.running ? ["live", "근무 중"] : ["end", "업무 종료"];
@@ -575,6 +614,8 @@ async function ask(team, prompt, { json = false, tier = "default" } = {}) {
       const code = e && e.code;
       if (code === "bad_key") { openSettings("API 키가 올바르지 않거나 권한이 없어요. 키를 다시 넣어 주세요."); throw new Stop("API 키 문제로 멈췄어요. 설정에서 키를 확인한 뒤 '새로 만들기'를 눌러 주세요."); }
       if (code === "no_credit") throw new Stop("API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
+      if (code === "ollama_unreachable") { openSettings("Ollama 에 연결할 수 없어요. Ollama 가 켜져 있는지, 준비하기 3~5번을 했는지, 브라우저 '로컬 네트워크 접근'을 허용했는지 확인해 주세요."); throw new Stop("Ollama 연결 문제로 멈췄어요."); }
+      if (code === "ollama_forbidden") { openSettings("Ollama 가 이 사이트를 막고 있어요. 준비하기 3번(허용 명령)을 실행하고 Ollama 를 껐다 켜 주세요."); throw new Stop("Ollama 허용 설정 문제로 멈췄어요."); }
       if (code === "bad_model") { openSettings("선택한 모델을 쓸 수 없어요. '목록 불러오기'로 다른 모델을 골라 주세요."); throw new Stop("모델 문제로 멈췄어요."); }
       if (code === "rate_limited") { log("warn", "잠깐 쉬었다가 다시 할게요 (사용량 한도)"); await sleep(8000 * (attempt + 1)); continue; }
       if (attempt === 2) throw new Stop(`${team}이 Claude 와 연결하지 못했어요: ${(e && e.message) || e}`);
@@ -1383,17 +1424,44 @@ function parseJsonLoose(text) {
   if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) {} }
   return null;
 }
+/* ── 내 컴퓨터 Ollama (무료) ── */
+function getEngine() { try { return localStorage.getItem("aidev.engine") === "ollama" ? "ollama" : "claude"; } catch (_) { return "claude"; } }
+function getOllamaUrl() { try { return (localStorage.getItem("aidev.ollamaUrl") || "http://localhost:11434").replace(/\/+$/, ""); } catch (_) { return "http://localhost:11434"; } }
+function getOllamaModel() { try { return localStorage.getItem("aidev.ollamaModel") || ""; } catch (_) { return ""; } }
+function engineLabel() { return getEngine() === "ollama" ? "내 컴퓨터 Ollama · 요금 0원" : "내 Claude API 키로 일해요"; }
+async function callOllama(prompt, { json = false } = {}) {
+  const model = getOllamaModel();
+  if (!model) throw { code: "bad_model", message: "Ollama 모델을 아직 안 골랐어요" };
+  let r;
+  try {
+    r = await fetch(getOllamaUrl() + "/api/chat", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model, stream: false, messages: [{ role: "user", content: String(prompt) }],
+                             options: { num_ctx: 16384 }, ...(json ? { format: "json" } : {}) }) });
+  } catch (e) { throw { code: "ollama_unreachable", message: e.message }; }
+  const body = await r.json().catch(() => null);
+  if (r.status === 403) throw { code: "ollama_forbidden", message: "이 사이트가 Ollama 허용 목록에 없어요" };
+  if (r.status === 404) throw { code: "bad_model", message: `모델 '${model}' 이 없어요` };
+  if (!r.ok) throw { code: "api_error", message: (body && body.error) || `HTTP ${r.status}` };
+  usage.input += (body && body.prompt_eval_count) || 0;
+  usage.output += (body && body.eval_count) || 0;
+  usage.calls++;
+  showUsage();
+  return { text: (body && body.message && body.message.content) || "", truncated: false };
+}
 // 링크 버전과 같은 모양(sample / sample.json)으로 만들어서 나머지 코드는 그대로 씀
-sample = async (prompt) => callClaude(prompt);
+sample = async (prompt) => getEngine() === "ollama" ? callOllama(prompt) : callClaude(prompt);
 sample.json = async (prompt) => {
-  const r = await callClaude(prompt + "\n\n(설명 없이 JSON 하나만 출력하세요.)");
+  const p = prompt + "\n\n(설명 없이 JSON 하나만 출력하세요.)";
+  const r = getEngine() === "ollama" ? await callOllama(p, { json: true }) : await callClaude(p);
   const v = parseJsonLoose(r.text);
   if (v === null) throw { code: "bad_json", message: "JSON 형식이 아니었어요" };
   return v;
 };
 function showUsage() {
+  const who = getEngine() === "ollama" ? "Ollama" : "Claude";
   document.getElementById("usage").textContent =
-    `이번 작업: Claude ${usage.calls}번 호출 · 입력 ${usage.input.toLocaleString()} / 출력 ${usage.output.toLocaleString()} 토큰`;
+    `이번 작업: ${who} ${usage.calls}번 호출 · 입력 ${usage.input.toLocaleString()} / 출력 ${usage.output.toLocaleString()} 토큰` +
+    (who === "Ollama" ? " · 0원" : "");
 }
 
 /* ── 설정 화면 ── */
@@ -1404,8 +1472,46 @@ function fillModels(list, chosen) {
   for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
   sel.value = list.includes(chosen) ? chosen : list[0];
 }
+function showEngine(engine) {
+  $("claudeBox").hidden = engine !== "claude";
+  $("ollamaBox").hidden = engine !== "ollama";
+  $("keyClear").hidden = engine !== "claude";
+  for (const r of document.querySelectorAll('input[name=engine]')) r.checked = r.value === engine;
+}
+for (const r of document.querySelectorAll('input[name=engine]')) r.onchange = () => { showEngine(r.value); keyMsg(""); };
+function fillOllamaModels(list, chosen) {
+  const sel = $("ollamaModel"); sel.innerHTML = "";
+  for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
+  if (list.length) sel.value = list.includes(chosen) ? chosen : (list.find(m => /coder/i.test(m)) || list[0]);
+}
+$("originCmd").textContent = `setx OLLAMA_ORIGINS "${location.origin}"`;
+$("copyCmd").onclick = async () => {
+  try { await navigator.clipboard.writeText($("originCmd").textContent); keyMsg("명령어를 복사했어요. cmd 에 붙여 넣고 Enter!"); }
+  catch (_) { keyMsg("복사가 안 됐어요. 명령어를 길게 눌러 직접 복사해 주세요.", true); }
+};
+$("ollamaLoad").onclick = async () => {
+  const base = $("ollamaUrl").value.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(base)) return keyMsg("주소는 http:// 로 시작해야 해요.", true);
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) return keyMsg("폰에서는 Ollama 를 쓸 수 없어요. Claude API 를 고르거나 컴퓨터에서 열어 주세요.", true);
+  keyMsg("Ollama 에 연결하는 중... (브라우저가 '로컬 네트워크 접근' 을 물으면 허용을 눌러 주세요)");
+  try {
+    const r = await fetch(base + "/api/tags");
+    if (r.status === 403) return keyMsg("Ollama 가 이 사이트를 막고 있어요. 준비하기 3번 명령을 실행하고 Ollama 를 껐다 켜 주세요.", true);
+    const body = await r.json();
+    const names = (body.models || []).map(m => String(m.name));
+    if (!names.length) return keyMsg("연결은 됐는데 모델이 없어요. 준비하기 2번(ollama pull)을 해 주세요.", true);
+    fillOllamaModels(names, getOllamaModel());
+    keyMsg(`연결 성공! 모델 ${names.length}개를 찾았어요 ✔`);
+  } catch (e) {
+    keyMsg("Ollama 에 연결할 수 없어요. ① Ollama 가 켜져 있는지 ② 준비하기 3~4번을 했는지 ③ 브라우저 '로컬 네트워크 접근'을 허용했는지 확인해 주세요.", true);
+  }
+};
+function configured() { return getEngine() === "ollama" ? !!getOllamaModel() : !!getKey(); }
 function openSettings(msg, isErr = true) {
   $("settings").hidden = false;
+  showEngine(getEngine());
+  $("ollamaUrl").value = getOllamaUrl();
+  if (!$("ollamaModel").options.length && getOllamaModel()) fillOllamaModels([getOllamaModel()], getOllamaModel());
   $("keyIn").value = getKey();
   try { $("keyRemember").checked = localStorage.getItem("aidev.remember") !== "0"; } catch (_) {}
   if (!$("modelSel").options.length) fillModels(FALLBACK_MODELS, getModel());
@@ -1429,6 +1535,21 @@ $("modelLoad").onclick = async () => {
   } catch (e) { keyMsg("인터넷 연결을 확인해 주세요.", true); }
 };
 $("keySave").onclick = () => {
+  const engine = (document.querySelector('input[name=engine]:checked') || {}).value || "claude";
+  if (engine === "ollama") {
+    const model = $("ollamaModel").value;
+    if (!model) return keyMsg("먼저 '연결 확인'을 눌러 모델을 골라 주세요.", true);
+    try {
+      localStorage.setItem("aidev.engine", "ollama");
+      localStorage.setItem("aidev.ollamaUrl", $("ollamaUrl").value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("aidev.ollamaModel", model);
+    } catch (_) { return keyMsg("이 브라우저에서는 저장할 수 없어요 (사생활 보호 모드인지 확인).", true); }
+    $("settings").hidden = true;
+    S.model = model; render(S);
+    if (!busy) start();
+    return;
+  }
+  try { localStorage.setItem("aidev.engine", "claude"); } catch (_) {}
   const key = $("keyIn").value.trim();
   if (!/^sk-ant-/.test(key)) return keyMsg("API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
   try {
@@ -1449,9 +1570,9 @@ $("keyClear").onclick = () => {
 
 /* ── 시작 ── */
 downloads = null;
-S.model = getModel();
+S.model = getEngine() === "ollama" ? getOllamaModel() : getModel();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-if (getKey()) start(); else openSettings("처음이에요! Claude API 키를 넣으면 AI 직원들이 출근해요.", false);
+if (configured()) start(); else openSettings("처음이에요! AI 엔진을 고르면 AI 직원들이 출근해요. (API 키가 없으면 '내 컴퓨터 Ollama')", false);
 
 }
 </script>
