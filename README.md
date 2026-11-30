@@ -9,14 +9,14 @@
 
 쓰는 방법은 두 가지예요. 편한 쪽을 고르세요.
 
-| | 📱 웹앱 + Claude API | 🌐 웹앱 + 내 컴퓨터 Ollama | 🖥 PC 프로그램 |
+| | 📱 웹앱 + Claude / ChatGPT API | 🌐 웹앱 + 내 컴퓨터 Ollama | 🖥 PC 프로그램 |
 |---|---|---|---|
 | 어디서 | 폰·컴퓨터 브라우저 | Ollama 깔린 컴퓨터의 브라우저 | 윈도우 컴퓨터 |
 | 설치 | 없음 | Ollama + 설정 한 줄 | 자동 설치 도우미 |
 | 비용 | 쓴 만큼 API 요금 | **0원** | **0원** |
-| 필요한 것 | Claude API 키 | 그래픽카드 메모리 8GB 이상 권장 | 그래픽카드 메모리 8GB 이상 권장 |
+| 필요한 것 | Claude 또는 OpenAI API 키 | 그래픽카드 메모리 8GB 이상 권장 | 그래픽카드 메모리 8GB 이상 권장 |
 
-> **API 키가 없다면?** 웹앱의 ⚙ 설정에서 **'내 컴퓨터 Ollama'** 를 고르면 무료로 써요.
+> 처음 열면 **어떤 API 키가 있는지** 물어봐요. Claude 키·ChatGPT 키 둘 다 없으면 **'키가 없어요, 무료로 쓸래요'** 를 눌러 내 컴퓨터 Ollama 로 무료로 써요.
 
 ---
 
@@ -26,6 +26,8 @@
 2. **⚙ 설정**에서 AI 엔진을 골라요
    - **Claude API**: 내 API 키를 넣고 '목록 불러오기'로 모델 고르기 → **저장하고 시작**
      (키 발급: [Claude Console](https://platform.claude.com/) → API Keys. 키는 **내 브라우저에만** 저장되고 Claude API 로만 보내져요)
+   - **ChatGPT API**: 내 OpenAI API 키(sk-...)를 넣고 '목록 불러오기'로 모델 고르기 → **저장하고 시작**
+     (키 발급: [OpenAI Platform](https://platform.openai.com/api-keys) → Create new secret key. ChatGPT Plus 구독과는 별개로 크레딧이 필요해요. 키는 **내 브라우저에만** 저장되고 OpenAI API 로만 보내져요)
    - **내 컴퓨터 Ollama (무료, 키 필요 없음)**: 설정 화면의 '처음 한 번만 준비하기' 5단계를 따라 해요
      1. [Ollama](https://ollama.com/download) 설치
      2. cmd 에서 `ollama pull qwen2.5-coder:7b`
