@@ -72,7 +72,6 @@
   .welcome-btns button.main { background: #e0567a; color: #fff; }
   .welcome-btns button.gpt { background: #10a37f; color: #fff; }
   .welcome-btns button.groq { background: #f55036; color: #fff; }
-  .welcome-btns button.nv { background: #76b900; color: #fff; }
   .welcome-btns button small { display: block; font-size: 11px; opacity: .85; margin-top: 4px; }
   .welcome-btns button:active { transform: translate(4px, 4px); box-shadow: none; }
   .welcome-note { font-size: 12px !important; color: #7a6a62; }
@@ -94,7 +93,7 @@
   .howto ol { margin: 4px 0 0; padding-left: 20px; }
   .howto code { background: #2b2433; color: #ffd36b; padding: 1px 5px; font-size: 11px; word-break: break-all; }
   .settings button.small { min-height: 30px; padding: 2px 8px; font-size: 11px; box-shadow: 2px 2px 0 var(--ink); }
-  #claudeBox[hidden], #ollamaBox[hidden], #openaiBox[hidden], #groqBox[hidden], #nvBox[hidden] { display: none; }
+  #claudeBox[hidden], #ollamaBox[hidden], #openaiBox[hidden], #groqBox[hidden] { display: none; }
   @media (max-width: 620px) { .engines { grid-template-columns: 1fr; } }
   .settings-msg.err { color: #b3261e; }
   .offline {
@@ -264,7 +263,7 @@
   <div class="top">
     <div>
       <div class="title"><b>■</b> AI 개발팀 오피스</div>
-      <div class="sub" id="sub">Claude · ChatGPT · Groq · NVIDIA API 또는 내 컴퓨터 Ollama 로 일해요</div>
+      <div class="sub" id="sub">Claude · ChatGPT · Groq API 또는 내 컴퓨터 Ollama 로 일해요</div>
       <div class="usage" id="usage"></div>
     </div>
     <div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div><button type="button" id="gear" class="gear" aria-label="API 설정">⚙ 설정</button></div>
@@ -277,7 +276,6 @@
       <button type="button" id="wYes" class="main">🔑 Claude API 키<small>sk-ant- 로 시작 · 폰·PC 모두 · 쓴 만큼 요금</small></button>
       <button type="button" id="wGpt" class="gpt">🔑 ChatGPT(OpenAI) API 키<small>sk- 로 시작 · 폰·PC 모두 · 쓴 만큼 요금</small></button>
       <button type="button" id="wGroq" class="groq">🔑 Groq API 키<small>gsk_ 로 시작 · 폰·PC 모두 · 무료 한도 있음</small></button>
-      <button type="button" id="wNv" class="nv">🔑 NVIDIA NIM API 키<small>nvapi- 로 시작 · 무료 크레딧 · 다양한 오픈 모델</small></button>
       <button type="button" id="wNo">🆓 키가 없어요, 무료로 쓸래요<small>내 컴퓨터의 Ollama 로 · 요금 0원</small></button>
     </div>
     <p class="welcome-note">API 키는 프로그램이 AI 를 쓰게 해주는 '교통카드' 같은 거예요. Claude Pro·ChatGPT Plus 같은 구독과는 별개라, 키가 없으면 무료 쪽을 고르세요.</p>
@@ -295,8 +293,6 @@
         <span><b>ChatGPT API</b><br><small>폰·PC 모두 · 내 OpenAI 키 · 쓴 만큼 요금</small></span></label>
       <label class="engine"><input type="radio" name="engine" value="groq">
         <span><b>Groq API</b><br><small>폰·PC 모두 · 내 Groq 키 · 무료 한도 + 빠름</small></span></label>
-      <label class="engine"><input type="radio" name="engine" value="nvidia">
-        <span><b>NVIDIA NIM API</b><br><small>폰·PC 모두 · 내 NVIDIA 키 · 무료 크레딧</small></span></label>
       <label class="engine"><input type="radio" name="engine" value="ollama">
         <span><b>내 컴퓨터 Ollama</b><br><small>PC 전용 · 무료 · 키 필요 없음</small></span></label>
     </div>
@@ -332,18 +328,6 @@
       <div class="row"><select id="gmodelSel"></select><button type="button" id="gmodelLoad" class="sub">목록 불러오기</button></div>
       <label class="check"><input type="checkbox" id="gkeyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
       <p class="settings-note">키 발급: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a> → API Keys → Create API Key.</p>
-    </div>
-
-    <div id="nvBox" hidden>
-      <p class="settings-note">AI 직원들이 <b>내 NVIDIA NIM API 키</b>로 일해요. 가입하면 무료 크레딧이 나와요. 응답이 다소 느릴 수 있어요.<br>
-        키는 <b>이 기기의 브라우저에만</b> 저장되고, NVIDIA API 에만 보내요.<br>
-        ⚠ NVIDIA 서버가 브라우저에서 바로 부르는 걸 막아 둘 수 있어요. 그러면 '인터넷 연결을 확인해 주세요' 가 뜨는데, 그땐 다른 엔진을 써 주세요.</p>
-      <label for="nkeyIn">API 키</label>
-      <div class="row"><input id="nkeyIn" type="password" autocomplete="off" spellcheck="false" placeholder="nvapi-..."><button type="button" id="nkeyShow" class="sub">보기</button></div>
-      <label for="nmodelSel">모델</label>
-      <div class="row"><select id="nmodelSel"></select><button type="button" id="nmodelLoad" class="sub">목록 불러오기</button></div>
-      <label class="check"><input type="checkbox" id="nkeyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
-      <p class="settings-note">키 발급: <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> 에서 로그인 → 아무 모델 → Get API Key.</p>
     </div>
 
     <div id="ollamaBox" hidden>
@@ -697,7 +681,7 @@ async function ask(team, prompt, { json = false, tier = "default" } = {}) {
     } catch (e) {
       const code = e && e.code;
       if (code === "bad_key") { openSettings("API 키가 올바르지 않거나 권한이 없어요. 키를 다시 넣어 주세요."); throw new Stop("API 키 문제로 멈췄어요. 설정에서 키를 확인한 뒤 '새로 만들기'를 눌러 주세요."); }
-      if (code === "no_credit") throw new Stop(getEngine() === "nvidia" ? "NVIDIA 크레딧이나 사용 한도에 걸렸어요. build.nvidia.com 에서 확인해 주세요." : getEngine() === "groq" ? "Groq 사용 한도에 걸렸어요. 잠시 뒤에 다시 하거나 Groq Console 에서 한도를 확인해 주세요." : getEngine() === "openai" ? "API 크레딧(잔액)이 부족해요. OpenAI Platform → Billing 에서 충전한 뒤 다시 해 주세요." : "API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
+      if (code === "no_credit") throw new Stop(getEngine() === "groq" ? "Groq 사용 한도에 걸렸어요. 잠시 뒤에 다시 하거나 Groq Console 에서 한도를 확인해 주세요." : getEngine() === "openai" ? "API 크레딧(잔액)이 부족해요. OpenAI Platform → Billing 에서 충전한 뒤 다시 해 주세요." : "API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
       if (code === "ollama_unreachable") { openSettings("Ollama 에 연결할 수 없어요. Ollama 가 켜져 있는지, 준비하기 3~5번을 했는지, 브라우저 '로컬 네트워크 접근'을 허용했는지 확인해 주세요."); throw new Stop("Ollama 연결 문제로 멈췄어요."); }
       if (code === "ollama_forbidden") { openSettings("Ollama 가 이 사이트를 막고 있어요. 준비하기 3번(허용 명령)을 실행하고 Ollama 를 껐다 켜 주세요."); throw new Stop("Ollama 허용 설정 문제로 멈췄어요."); }
       if (code === "bad_model") { openSettings("선택한 모델을 쓸 수 없어요. '목록 불러오기'로 다른 모델을 골라 주세요."); throw new Stop("모델 문제로 멈췄어요."); }
@@ -1516,11 +1500,11 @@ function parseJsonLoose(text) {
   return null;
 }
 /* ── 내 컴퓨터 Ollama (무료) ── */
-function getEngine() { try { const e = localStorage.getItem("aidev.engine"); return e === "ollama" || e === "openai" || e === "groq" || e === "nvidia" ? e : "claude"; } catch (_) { return "claude"; } }
+function getEngine() { try { const e = localStorage.getItem("aidev.engine"); return e === "ollama" || e === "openai" || e === "groq" ? e : "claude"; } catch (_) { return "claude"; } }
 function getOllamaUrl() { try { return (localStorage.getItem("aidev.ollamaUrl") || "http://localhost:11434").replace(/\/+$/, ""); } catch (_) { return "http://localhost:11434"; } }
 function getOllamaModel() { try { return localStorage.getItem("aidev.ollamaModel") || ""; } catch (_) { return ""; } }
-function engineLabel() { const e = getEngine(); return e === "ollama" ? "내 컴퓨터 Ollama · 요금 0원" : e === "openai" ? "내 ChatGPT API 키로 일해요" : e === "groq" ? "내 Groq API 키로 일해요" : e === "nvidia" ? "내 NVIDIA API 키로 일해요" : "내 Claude API 키로 일해요"; }
-function engineName() { const e = getEngine(); return e === "ollama" ? "Ollama" : e === "openai" ? "ChatGPT" : e === "groq" ? "Groq" : e === "nvidia" ? "NVIDIA" : "Claude"; }
+function engineLabel() { const e = getEngine(); return e === "ollama" ? "내 컴퓨터 Ollama · 요금 0원" : e === "openai" ? "내 ChatGPT API 키로 일해요" : e === "groq" ? "내 Groq API 키로 일해요" : "내 Claude API 키로 일해요"; }
+function engineName() { const e = getEngine(); return e === "ollama" ? "Ollama" : e === "openai" ? "ChatGPT" : e === "groq" ? "Groq" : "Claude"; }
 async function callOllama(prompt, { json = false } = {}) {
   const model = getOllamaModel();
   if (!model) throw { code: "bad_model", message: "Ollama 모델을 아직 안 골랐어요" };
@@ -1617,43 +1601,8 @@ async function callGroq(prompt, { json = false } = {}) {
   const ch = (body.choices || [])[0] || {};
   return { text: ((ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(), truncated: ch.finish_reason === "length" };
 }
-/* ── NVIDIA NIM API (OpenAI 와 같은 방식, 내 키로 브라우저에서 바로 호출) ── */
-const NV_URL = "https://integrate.api.nvidia.com/v1";
-const NV_FALLBACK = ["meta/llama-3.3-70b-instruct", "nvidia/llama-3.3-nemotron-super-49b-v1", "meta/llama-3.1-8b-instruct"];
-function getNKey() { try { return localStorage.getItem("aidev.nkey") || sessionStorage.getItem("aidev.nkey") || ""; } catch (_) { return ""; } }
-function getNModel() { try { return localStorage.getItem("aidev.nmodel") || NV_FALLBACK[0]; } catch (_) { return NV_FALLBACK[0]; } }
-function nvError(status, body) {
-  const msg = (body && (body.detail || body.title || (body.error && body.error.message))) || `HTTP ${status}`;
-  const m = typeof msg === "string" ? msg : JSON.stringify(msg);
-  if (status === 401 || status === 403) return { code: "bad_key", message: m };
-  if (status === 402) return { code: "no_credit", message: m };
-  if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return { code: "rate_limited", message: m };
-  if (status === 404 || (status === 400 && /model/i.test(m))) return { code: "bad_model", message: m };
-  return { code: "api_error", message: m };
-}
-async function callNvidia(prompt, { json = false } = {}) {
-  const key = getNKey();
-  if (!key) throw { code: "bad_key", message: "API 키가 없어요" };
-  const send = async (withJson) => fetch(NV_URL + "/chat/completions", { method: "POST",
-    headers: { "authorization": "Bearer " + key, "content-type": "application/json", "accept": "application/json" },
-    body: JSON.stringify({ model: getNModel(), max_tokens: 4096, temperature: 0.2, stream: false,
-      messages: [{ role: "user", content: String(prompt) }], ...(withJson ? { response_format: { type: "json_object" } } : {}) }) });
-  let r;
-  try {
-    r = await send(json);
-    if (json && r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 403 && r.status !== 429) r = await send(false);   // JSON 모드를 못 쓰는 모델이면 그냥 다시
-  } catch (e) { throw { code: "network", message: "NVIDIA 서버에 닿지 못했어요. 인터넷을 확인하거나, NVIDIA 가 브라우저 직접 호출을 막고 있을 수 있어요 (" + e.message + ")" }; }
-  const body = await r.json().catch(() => null);
-  if (!r.ok) throw nvError(r.status, body);
-  usage.input += (body.usage && body.usage.prompt_tokens) || 0;
-  usage.output += (body.usage && body.usage.completion_tokens) || 0;
-  usage.calls++;
-  showUsage();
-  const ch = (body.choices || [])[0] || {};
-  return { text: ((ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(), truncated: ch.finish_reason === "length" };
-}
 // 링크 버전과 같은 모양(sample / sample.json)으로 만들어서 나머지 코드는 그대로 씀
-function callEngine(prompt, opts = {}) { const e = getEngine(); return e === "ollama" ? callOllama(prompt, opts) : e === "openai" ? callOpenAI(prompt, opts) : e === "groq" ? callGroq(prompt, opts) : e === "nvidia" ? callNvidia(prompt, opts) : callClaude(prompt); }
+function callEngine(prompt, opts = {}) { const e = getEngine(); return e === "ollama" ? callOllama(prompt, opts) : e === "openai" ? callOpenAI(prompt, opts) : e === "groq" ? callGroq(prompt, opts) : callClaude(prompt); }
 sample = async (prompt) => callEngine(prompt);
 sample.json = async (prompt) => {
   const p = prompt + "\n\n(설명 없이 JSON 하나만 출력하세요.)";
@@ -1682,16 +1631,10 @@ function showEngine(engine) {
   $("ollamaBox").hidden = engine !== "ollama";
   $("openaiBox").hidden = engine !== "openai";
   $("groqBox").hidden = engine !== "groq";
-  $("nvBox").hidden = engine !== "nvidia";
   $("keyClear").hidden = engine === "ollama";
   for (const r of document.querySelectorAll('input[name=engine]')) r.checked = r.value === engine;
 }
 for (const r of document.querySelectorAll('input[name=engine]')) r.onchange = () => { showEngine(r.value); keyMsg(""); if (r.value === "ollama") startOllamaWatch(); else stopOllamaWatch(); };
-function fillNModels(list, chosen) {
-  const sel = $("nmodelSel"); sel.innerHTML = "";
-  for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
-  sel.value = list.includes(chosen) ? chosen : list[0];
-}
 function fillGModels(list, chosen) {
   const sel = $("gmodelSel"); sel.innerHTML = "";
   for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
@@ -1762,7 +1705,6 @@ function stopOllamaWatch() { if (ollamaTimer) clearInterval(ollamaTimer); ollama
 $("wYes").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "claude"); } catch (_) {} openSettings("좋아요! API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
 $("wGpt").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "openai"); } catch (_) {} openSettings("좋아요! OpenAI API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
 $("wGroq").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "groq"); } catch (_) {} openSettings("좋아요! Groq API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
-$("wNv").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "nvidia"); } catch (_) {} openSettings("좋아요! NVIDIA API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
 $("wNo").onclick = () => {
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
     $("wPhone").hidden = false; $("wLink").textContent = location.href.split("#")[0];
@@ -1777,7 +1719,7 @@ $("wCopy").onclick = async () => {
   catch (_) { $("wCopy").textContent = "길게 눌러 복사"; }
 };
 
-function configured() { const e = getEngine(); return e === "ollama" ? !!getOllamaModel() : e === "openai" ? !!getOKey() : e === "groq" ? !!getGKey() : e === "nvidia" ? !!getNKey() : !!getKey(); }
+function configured() { const e = getEngine(); return e === "ollama" ? !!getOllamaModel() : e === "openai" ? !!getOKey() : e === "groq" ? !!getGKey() : !!getKey(); }
 function openSettings(msg, isErr = true) {
   $("settings").hidden = false;
   showEngine(getEngine());
@@ -1787,9 +1729,6 @@ function openSettings(msg, isErr = true) {
   $("keyIn").value = getKey();
   $("okeyIn").value = getOKey();
   $("gkeyIn").value = getGKey();
-  $("nkeyIn").value = getNKey();
-  try { $("nkeyRemember").checked = localStorage.getItem("aidev.nremember") !== "0"; } catch (_) {}
-  if (!$("nmodelSel").options.length) fillNModels(NV_FALLBACK, getNModel());
   try { $("gkeyRemember").checked = localStorage.getItem("aidev.gremember") !== "0"; } catch (_) {}
   if (!$("gmodelSel").options.length) fillGModels(GROQ_FALLBACK, getGModel());
   try { $("okeyRemember").checked = localStorage.getItem("aidev.oremember") !== "0"; } catch (_) {}
@@ -1816,24 +1755,6 @@ $("modelLoad").onclick = async () => {
     fillModels(ids, getModel());
     keyMsg(`모델 ${ids.length}개를 불러왔어요. 키도 정상이에요 ✔`);
   } catch (e) { keyMsg("인터넷 연결을 확인해 주세요.", true); }
-};
-$("nkeyShow").onclick = () => { const i = $("nkeyIn"); i.type = i.type === "password" ? "text" : "password"; $("nkeyShow").textContent = i.type === "password" ? "보기" : "숨기기"; };
-$("nmodelLoad").onclick = async () => {
-  const key = $("nkeyIn").value.trim();
-  if (!key) return keyMsg("먼저 API 키를 넣어 주세요.", true);
-  keyMsg("모델 목록을 불러오는 중...");
-  try {
-    const r = await fetch(NV_URL + "/models", { headers: { "authorization": "Bearer " + key } });
-    const body = await r.json().catch(() => null);
-    if (!r.ok) { const e = nvError(r.status, body); return keyMsg(e.code === "bad_key" ? "키가 올바르지 않아요." : "불러오지 못했어요: " + e.message, true); }
-    // 글을 쓰는 채팅 모델만 (임베딩·이미지·음성·안전검사 등은 빼기)
-    const ids = (body.data || []).map(m => String(m.id))
-      .filter(id => !/embed|rerank|retriev|guard|safety|vision|vlm|-vl|paligemma|neva|kosmos|fuyu|phi-3-vision|llava|clip|nvclip|parakeet|canary|whisper|tts|riva|stable|sdxl|flux|cosmos|segment|ocr|reward|bge|arctic-embed|nv-embed|nemoretriever|translate|vila|deplot|nemotron-4-340b-reward|genmol|molmim|diffdock|esm|alphafold|fourcastnet|corrdiff|bevformer/i.test(id))
-      .sort((a, b) => (NV_FALLBACK.includes(b) - NV_FALLBACK.includes(a)) || a.localeCompare(b, "en", { numeric: true }));
-    if (!ids.length) return keyMsg("쓸 수 있는 모델이 없어요.", true);
-    fillNModels(ids, getNModel());
-    keyMsg(`모델 ${ids.length}개를 불러왔어요. 키도 정상이에요 ✔`);
-  } catch (e) { keyMsg("NVIDIA 서버에 닿지 못했어요. 인터넷을 확인하거나, NVIDIA 가 브라우저 직접 호출을 막고 있을 수 있어요.", true); }
 };
 $("gkeyShow").onclick = () => { const i = $("gkeyIn"); i.type = i.type === "password" ? "text" : "password"; $("gkeyShow").textContent = i.type === "password" ? "보기" : "숨기기"; };
 $("gmodelLoad").onclick = async () => {
@@ -1886,25 +1807,9 @@ $("keySave").onclick = () => {
     if (!busy) start();
     return;
   }
-  if (engine === "nvidia") {
-    const nkey = $("nkeyIn").value.trim();
-    if (!/^nvapi-/.test(nkey)) return keyMsg("NVIDIA API 키는 nvapi- 로 시작해요. 다시 확인해 주세요.", true);
-    try {
-      const remember = $("nkeyRemember").checked;
-      localStorage.setItem("aidev.engine", "nvidia");
-      localStorage.setItem("aidev.nremember", remember ? "1" : "0");
-      localStorage.removeItem("aidev.nkey"); sessionStorage.removeItem("aidev.nkey");
-      (remember ? localStorage : sessionStorage).setItem("aidev.nkey", nkey);
-      localStorage.setItem("aidev.nmodel", $("nmodelSel").value || NV_FALLBACK[0]);
-    } catch (_) { return keyMsg("이 브라우저에서는 저장할 수 없어요 (사생활 보호 모드인지 확인).", true); }
-    $("settings").hidden = true; stopOllamaWatch();
-    S.model = getNModel(); render(S);
-    if (!busy) start();
-    return;
-  }
   if (engine === "groq") {
     const gkey = $("gkeyIn").value.trim();
-    if (!/^gsk_/.test(gkey)) return keyMsg(/^nvapi-/.test(gkey) ? "이건 NVIDIA 키예요! 위에서 'NVIDIA NIM API' 를 골라 주세요." : "Groq API 키는 gsk_ 로 시작해요. 다시 확인해 주세요.", true);
+    if (!/^gsk_/.test(gkey)) return keyMsg("Groq API 키는 gsk_ 로 시작해요. 다시 확인해 주세요.", true);
     try {
       const remember = $("gkeyRemember").checked;
       localStorage.setItem("aidev.engine", "groq");
@@ -1920,7 +1825,7 @@ $("keySave").onclick = () => {
   }
   if (engine === "openai") {
     const okey = $("okeyIn").value.trim();
-    if (!/^sk-/.test(okey) || /^sk-ant-/.test(okey)) return keyMsg(/^nvapi-/.test(okey) ? "이건 NVIDIA 키예요! 위에서 'NVIDIA NIM API' 를 골라 주세요." : /^gsk_/.test(okey) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-ant-/.test(okey) ? "이건 Claude 키예요! 위에서 'Claude API' 를 골라 주세요." : "OpenAI API 키는 보통 sk- 로 시작해요. 다시 확인해 주세요.", true);
+    if (!/^sk-/.test(okey) || /^sk-ant-/.test(okey)) return keyMsg(/^gsk_/.test(okey) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-ant-/.test(okey) ? "이건 Claude 키예요! 위에서 'Claude API' 를 골라 주세요." : "OpenAI API 키는 보통 sk- 로 시작해요. 다시 확인해 주세요.", true);
     try {
       const remember = $("okeyRemember").checked;
       localStorage.setItem("aidev.engine", "openai");
@@ -1936,7 +1841,7 @@ $("keySave").onclick = () => {
   }
   try { localStorage.setItem("aidev.engine", "claude"); } catch (_) {}
   const key = $("keyIn").value.trim();
-  if (!/^sk-ant-/.test(key)) return keyMsg(/^nvapi-/.test(key) ? "이건 NVIDIA 키예요! 위에서 'NVIDIA NIM API' 를 골라 주세요." : /^gsk_/.test(key) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-/.test(key) ? "이건 ChatGPT(OpenAI) 키 같아요! 위에서 'ChatGPT API' 를 골라 주세요." : "API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
+  if (!/^sk-ant-/.test(key)) return keyMsg(/^gsk_/.test(key) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-/.test(key) ? "이건 ChatGPT(OpenAI) 키 같아요! 위에서 'ChatGPT API' 를 골라 주세요." : "API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
   try {
     const remember = $("keyRemember").checked;
     localStorage.setItem("aidev.remember", remember ? "1" : "0");
@@ -1949,14 +1854,14 @@ $("keySave").onclick = () => {
   if (!busy) start();
 };
 $("keyClear").onclick = () => {
-  const [k, inp] = !$("nvBox").hidden ? ["aidev.nkey", "nkeyIn"] : !$("groqBox").hidden ? ["aidev.gkey", "gkeyIn"] : !$("openaiBox").hidden ? ["aidev.okey", "okeyIn"] : ["aidev.key", "keyIn"];
+  const [k, inp] = !$("groqBox").hidden ? ["aidev.gkey", "gkeyIn"] : !$("openaiBox").hidden ? ["aidev.okey", "okeyIn"] : ["aidev.key", "keyIn"];
   try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
   $(inp).value = ""; keyMsg("키를 지웠어요.");
 };
 
 /* ── 시작 ── */
 downloads = null;
-S.model = getEngine() === "ollama" ? getOllamaModel() : getEngine() === "openai" ? getOModel() : getEngine() === "groq" ? getGModel() : getEngine() === "nvidia" ? getNModel() : getModel();
+S.model = getEngine() === "ollama" ? getOllamaModel() : getEngine() === "openai" ? getOModel() : getEngine() === "groq" ? getGModel() : getModel();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 if (configured()) start(); else $("welcome").hidden = false;
 
