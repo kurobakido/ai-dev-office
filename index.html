@@ -66,11 +66,12 @@
   .welcome[hidden] { display: none; }
   .welcome-title { font-size: 19px; margin-bottom: 6px; }
   .welcome p { font-size: 14px; line-height: 1.6; margin: 6px 0 12px; }
-  .welcome-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .welcome-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .welcome-btns button { font: inherit; font-size: 16px; text-align: left; padding: 12px 14px; min-height: 64px; border: 3px solid var(--ink);
     background: #fff; color: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
   .welcome-btns button.main { background: #e0567a; color: #fff; }
   .welcome-btns button.gpt { background: #10a37f; color: #fff; }
+  .welcome-btns button.groq { background: #f55036; color: #fff; }
   .welcome-btns button small { display: block; font-size: 11px; opacity: .85; margin-top: 4px; }
   .welcome-btns button:active { transform: translate(4px, 4px); box-shadow: none; }
   .welcome-note { font-size: 12px !important; color: #7a6a62; }
@@ -84,7 +85,7 @@
   .howto li.ok { color: #2b6b33; }
   .howto li.now { background: #fff3c4; }
   .ostatus { font-size: 12px; margin-top: 6px; font-weight: bold; }
-  .engines { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
   .engine { display: flex !important; gap: 8px; align-items: flex-start; border: 3px solid var(--ink); padding: 10px; background: #fff; cursor: pointer; margin: 0 !important; font-size: 13px !important; }
   .engine:has(input:checked) { background: #ffe3ec; }
   .engine small { color: #7a6a62; font-size: 11px; }
@@ -92,7 +93,7 @@
   .howto ol { margin: 4px 0 0; padding-left: 20px; }
   .howto code { background: #2b2433; color: #ffd36b; padding: 1px 5px; font-size: 11px; word-break: break-all; }
   .settings button.small { min-height: 30px; padding: 2px 8px; font-size: 11px; box-shadow: 2px 2px 0 var(--ink); }
-  #claudeBox[hidden], #ollamaBox[hidden], #openaiBox[hidden] { display: none; }
+  #claudeBox[hidden], #ollamaBox[hidden], #openaiBox[hidden], #groqBox[hidden] { display: none; }
   @media (max-width: 620px) { .engines { grid-template-columns: 1fr; } }
   .settings-msg.err { color: #b3261e; }
   .offline {
@@ -262,7 +263,7 @@
   <div class="top">
     <div>
       <div class="title"><b>■</b> AI 개발팀 오피스</div>
-      <div class="sub" id="sub">Claude · ChatGPT API 또는 내 컴퓨터 Ollama 로 일해요</div>
+      <div class="sub" id="sub">Claude · ChatGPT · Groq API 또는 내 컴퓨터 Ollama 로 일해요</div>
       <div class="usage" id="usage"></div>
     </div>
     <div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div><button type="button" id="gear" class="gear" aria-label="API 설정">⚙ 설정</button></div>
@@ -274,6 +275,7 @@
     <div class="welcome-btns">
       <button type="button" id="wYes" class="main">🔑 Claude API 키<small>sk-ant- 로 시작 · 폰·PC 모두 · 쓴 만큼 요금</small></button>
       <button type="button" id="wGpt" class="gpt">🔑 ChatGPT(OpenAI) API 키<small>sk- 로 시작 · 폰·PC 모두 · 쓴 만큼 요금</small></button>
+      <button type="button" id="wGroq" class="groq">🔑 Groq API 키<small>gsk_ 로 시작 · 폰·PC 모두 · 무료 한도 있음</small></button>
       <button type="button" id="wNo">🆓 키가 없어요, 무료로 쓸래요<small>내 컴퓨터의 Ollama 로 · 요금 0원</small></button>
     </div>
     <p class="welcome-note">API 키는 프로그램이 AI 를 쓰게 해주는 '교통카드' 같은 거예요. Claude Pro·ChatGPT Plus 같은 구독과는 별개라, 키가 없으면 무료 쪽을 고르세요.</p>
@@ -289,6 +291,8 @@
         <span><b>Claude API</b><br><small>폰·PC 모두 · 내 API 키 · 쓴 만큼 요금</small></span></label>
       <label class="engine"><input type="radio" name="engine" value="openai">
         <span><b>ChatGPT API</b><br><small>폰·PC 모두 · 내 OpenAI 키 · 쓴 만큼 요금</small></span></label>
+      <label class="engine"><input type="radio" name="engine" value="groq">
+        <span><b>Groq API</b><br><small>폰·PC 모두 · 내 Groq 키 · 무료 한도 + 빠름</small></span></label>
       <label class="engine"><input type="radio" name="engine" value="ollama">
         <span><b>내 컴퓨터 Ollama</b><br><small>PC 전용 · 무료 · 키 필요 없음</small></span></label>
     </div>
@@ -313,6 +317,17 @@
       <div class="row"><select id="omodelSel"></select><button type="button" id="omodelLoad" class="sub">목록 불러오기</button></div>
       <label class="check"><input type="checkbox" id="okeyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
       <p class="settings-note">키 발급: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI Platform</a> → API keys → Create new secret key. 결제 수단(크레딧)이 있어야 작동해요.</p>
+    </div>
+
+    <div id="groqBox" hidden>
+      <p class="settings-note">AI 직원들이 <b>내 Groq API 키</b>로 일해요. 무료 한도 안에서는 요금이 없고, 아주 빨라요. 한도가 작아서 가끔 '잠깐 쉬었다가 다시 할게요' 가 뜰 수 있어요.<br>
+        키는 <b>이 기기의 브라우저에만</b> 저장되고, Groq API 에만 보내요.</p>
+      <label for="gkeyIn">API 키</label>
+      <div class="row"><input id="gkeyIn" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_..."><button type="button" id="gkeyShow" class="sub">보기</button></div>
+      <label for="gmodelSel">모델</label>
+      <div class="row"><select id="gmodelSel"></select><button type="button" id="gmodelLoad" class="sub">목록 불러오기</button></div>
+      <label class="check"><input type="checkbox" id="gkeyRemember" checked> 이 기기에 기억하기 (끄면 이 창을 닫을 때 지워져요)</label>
+      <p class="settings-note">키 발급: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a> → API Keys → Create API Key.</p>
     </div>
 
     <div id="ollamaBox" hidden>
@@ -663,7 +678,7 @@ async function ask(team, prompt, { json = false, tier = "default" } = {}) {
     } catch (e) {
       const code = e && e.code;
       if (code === "bad_key") { openSettings("API 키가 올바르지 않거나 권한이 없어요. 키를 다시 넣어 주세요."); throw new Stop("API 키 문제로 멈췄어요. 설정에서 키를 확인한 뒤 '새로 만들기'를 눌러 주세요."); }
-      if (code === "no_credit") throw new Stop(getEngine() === "openai" ? "API 크레딧(잔액)이 부족해요. OpenAI Platform → Billing 에서 충전한 뒤 다시 해 주세요." : "API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
+      if (code === "no_credit") throw new Stop(getEngine() === "groq" ? "Groq 사용 한도에 걸렸어요. 잠시 뒤에 다시 하거나 Groq Console 에서 한도를 확인해 주세요." : getEngine() === "openai" ? "API 크레딧(잔액)이 부족해요. OpenAI Platform → Billing 에서 충전한 뒤 다시 해 주세요." : "API 크레딧(잔액)이 부족해요. Claude Console 에서 충전한 뒤 다시 해 주세요.");
       if (code === "ollama_unreachable") { openSettings("Ollama 에 연결할 수 없어요. Ollama 가 켜져 있는지, 준비하기 3~5번을 했는지, 브라우저 '로컬 네트워크 접근'을 허용했는지 확인해 주세요."); throw new Stop("Ollama 연결 문제로 멈췄어요."); }
       if (code === "ollama_forbidden") { openSettings("Ollama 가 이 사이트를 막고 있어요. 준비하기 3번(허용 명령)을 실행하고 Ollama 를 껐다 켜 주세요."); throw new Stop("Ollama 허용 설정 문제로 멈췄어요."); }
       if (code === "bad_model") { openSettings("선택한 모델을 쓸 수 없어요. '목록 불러오기'로 다른 모델을 골라 주세요."); throw new Stop("모델 문제로 멈췄어요."); }
@@ -1475,11 +1490,11 @@ function parseJsonLoose(text) {
   return null;
 }
 /* ── 내 컴퓨터 Ollama (무료) ── */
-function getEngine() { try { const e = localStorage.getItem("aidev.engine"); return e === "ollama" || e === "openai" ? e : "claude"; } catch (_) { return "claude"; } }
+function getEngine() { try { const e = localStorage.getItem("aidev.engine"); return e === "ollama" || e === "openai" || e === "groq" ? e : "claude"; } catch (_) { return "claude"; } }
 function getOllamaUrl() { try { return (localStorage.getItem("aidev.ollamaUrl") || "http://localhost:11434").replace(/\/+$/, ""); } catch (_) { return "http://localhost:11434"; } }
 function getOllamaModel() { try { return localStorage.getItem("aidev.ollamaModel") || ""; } catch (_) { return ""; } }
-function engineLabel() { const e = getEngine(); return e === "ollama" ? "내 컴퓨터 Ollama · 요금 0원" : e === "openai" ? "내 ChatGPT API 키로 일해요" : "내 Claude API 키로 일해요"; }
-function engineName() { const e = getEngine(); return e === "ollama" ? "Ollama" : e === "openai" ? "ChatGPT" : "Claude"; }
+function engineLabel() { const e = getEngine(); return e === "ollama" ? "내 컴퓨터 Ollama · 요금 0원" : e === "openai" ? "내 ChatGPT API 키로 일해요" : e === "groq" ? "내 Groq API 키로 일해요" : "내 Claude API 키로 일해요"; }
+function engineName() { const e = getEngine(); return e === "ollama" ? "Ollama" : e === "openai" ? "ChatGPT" : e === "groq" ? "Groq" : "Claude"; }
 async function callOllama(prompt, { json = false } = {}) {
   const model = getOllamaModel();
   if (!model) throw { code: "bad_model", message: "Ollama 모델을 아직 안 골랐어요" };
@@ -1538,8 +1553,46 @@ async function callOpenAI(prompt, { json = false } = {}) {
   const ch = (body.choices || [])[0] || {};
   return { text: (ch.message && ch.message.content) || "", truncated: ch.finish_reason === "length" };
 }
+/* ── Groq API (OpenAI 와 같은 방식, 내 키로 브라우저에서 바로 호출) ── */
+const GROQ_URL = "https://api.groq.com/openai/v1";
+const GROQ_FALLBACK = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"];
+function getGKey() { try { return localStorage.getItem("aidev.gkey") || sessionStorage.getItem("aidev.gkey") || ""; } catch (_) { return ""; } }
+function getGModel() { try { return localStorage.getItem("aidev.gmodel") || GROQ_FALLBACK[0]; } catch (_) { return GROQ_FALLBACK[0]; } }
+function groqError(status, body) {
+  const err = (body && body.error) || {};
+  const msg = err.message || `HTTP ${status}`;
+  if (status === 401 || status === 403) return { code: "bad_key", message: msg };
+  if (status === 413 || /request too large|reduce your message/i.test(msg)) return { code: "api_error", message: "한 번에 보낼 수 있는 양을 넘었어요 (Groq 무료 한도). 모델을 다른 걸로 바꾸거나 더 작은 요청으로 해 보세요. " + msg };
+  if (status === 429 || status === 500 || status === 502 || status === 503) return { code: "rate_limited", message: msg };
+  if (status === 404 || err.code === "model_not_found" || /model/i.test(msg) && status === 400) return { code: "bad_model", message: msg };
+  return { code: "api_error", message: msg };
+}
+async function callGroq(prompt, { json = false } = {}) {
+  const key = getGKey();
+  if (!key) throw { code: "bad_key", message: "API 키가 없어요" };
+  const send = async (withJson) => fetch(GROQ_URL + "/chat/completions", { method: "POST",
+    headers: { "authorization": "Bearer " + key, "content-type": "application/json" },
+    body: JSON.stringify({ model: getGModel(), max_completion_tokens: 8000,
+      messages: [{ role: "user", content: String(prompt) }], ...(withJson ? { response_format: { type: "json_object" } } : {}) }) });
+  let r;
+  try {
+    r = await send(json);
+    if (json && r.status === 400) {   // JSON 모드를 못 쓰는 모델이면 그냥 다시
+      const b = await r.clone().json().catch(() => null);
+      if (/response_format|json/i.test((b && b.error && b.error.message) || "")) r = await send(false);
+    }
+  } catch (e) { throw { code: "network", message: "인터넷 연결을 확인해 주세요 (" + e.message + ")" }; }
+  const body = await r.json().catch(() => null);
+  if (!r.ok) throw groqError(r.status, body);
+  usage.input += (body.usage && body.usage.prompt_tokens) || 0;
+  usage.output += (body.usage && body.usage.completion_tokens) || 0;
+  usage.calls++;
+  showUsage();
+  const ch = (body.choices || [])[0] || {};
+  return { text: ((ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(), truncated: ch.finish_reason === "length" };
+}
 // 링크 버전과 같은 모양(sample / sample.json)으로 만들어서 나머지 코드는 그대로 씀
-function callEngine(prompt, opts = {}) { const e = getEngine(); return e === "ollama" ? callOllama(prompt, opts) : e === "openai" ? callOpenAI(prompt, opts) : callClaude(prompt); }
+function callEngine(prompt, opts = {}) { const e = getEngine(); return e === "ollama" ? callOllama(prompt, opts) : e === "openai" ? callOpenAI(prompt, opts) : e === "groq" ? callGroq(prompt, opts) : callClaude(prompt); }
 sample = async (prompt) => callEngine(prompt);
 sample.json = async (prompt) => {
   const p = prompt + "\n\n(설명 없이 JSON 하나만 출력하세요.)";
@@ -1567,10 +1620,16 @@ function showEngine(engine) {
   $("claudeBox").hidden = engine !== "claude";
   $("ollamaBox").hidden = engine !== "ollama";
   $("openaiBox").hidden = engine !== "openai";
+  $("groqBox").hidden = engine !== "groq";
   $("keyClear").hidden = engine === "ollama";
   for (const r of document.querySelectorAll('input[name=engine]')) r.checked = r.value === engine;
 }
 for (const r of document.querySelectorAll('input[name=engine]')) r.onchange = () => { showEngine(r.value); keyMsg(""); if (r.value === "ollama") startOllamaWatch(); else stopOllamaWatch(); };
+function fillGModels(list, chosen) {
+  const sel = $("gmodelSel"); sel.innerHTML = "";
+  for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
+  sel.value = list.includes(chosen) ? chosen : list[0];
+}
 function fillOModels(list, chosen) {
   const sel = $("omodelSel"); sel.innerHTML = "";
   for (const m of list) { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.append(o); }
@@ -1635,6 +1694,7 @@ function stopOllamaWatch() { if (ollamaTimer) clearInterval(ollamaTimer); ollama
 /* 첫 화면: API 키가 있나요? */
 $("wYes").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "claude"); } catch (_) {} openSettings("좋아요! API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
 $("wGpt").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "openai"); } catch (_) {} openSettings("좋아요! OpenAI API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
+$("wGroq").onclick = () => { $("welcome").hidden = true; try { localStorage.setItem("aidev.engine", "groq"); } catch (_) {} openSettings("좋아요! Groq API 키를 넣고 '목록 불러오기' → '저장하고 시작' 을 눌러 주세요.", false); };
 $("wNo").onclick = () => {
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
     $("wPhone").hidden = false; $("wLink").textContent = location.href.split("#")[0];
@@ -1649,7 +1709,7 @@ $("wCopy").onclick = async () => {
   catch (_) { $("wCopy").textContent = "길게 눌러 복사"; }
 };
 
-function configured() { const e = getEngine(); return e === "ollama" ? !!getOllamaModel() : e === "openai" ? !!getOKey() : !!getKey(); }
+function configured() { const e = getEngine(); return e === "ollama" ? !!getOllamaModel() : e === "openai" ? !!getOKey() : e === "groq" ? !!getGKey() : !!getKey(); }
 function openSettings(msg, isErr = true) {
   $("settings").hidden = false;
   showEngine(getEngine());
@@ -1658,6 +1718,9 @@ function openSettings(msg, isErr = true) {
   if (getEngine() === "ollama") startOllamaWatch();
   $("keyIn").value = getKey();
   $("okeyIn").value = getOKey();
+  $("gkeyIn").value = getGKey();
+  try { $("gkeyRemember").checked = localStorage.getItem("aidev.gremember") !== "0"; } catch (_) {}
+  if (!$("gmodelSel").options.length) fillGModels(GROQ_FALLBACK, getGModel());
   try { $("okeyRemember").checked = localStorage.getItem("aidev.oremember") !== "0"; } catch (_) {}
   if (!$("omodelSel").options.length) fillOModels(OPENAI_FALLBACK, getOModel());
   try { $("keyRemember").checked = localStorage.getItem("aidev.remember") !== "0"; } catch (_) {}
@@ -1678,6 +1741,24 @@ $("modelLoad").onclick = async () => {
     const ids = (body.data || []).map(m => String(m.id)).filter(id => /^claude-/.test(id));
     if (!ids.length) return keyMsg("쓸 수 있는 모델이 없어요.", true);
     fillModels(ids, getModel());
+    keyMsg(`모델 ${ids.length}개를 불러왔어요. 키도 정상이에요 ✔`);
+  } catch (e) { keyMsg("인터넷 연결을 확인해 주세요.", true); }
+};
+$("gkeyShow").onclick = () => { const i = $("gkeyIn"); i.type = i.type === "password" ? "text" : "password"; $("gkeyShow").textContent = i.type === "password" ? "보기" : "숨기기"; };
+$("gmodelLoad").onclick = async () => {
+  const key = $("gkeyIn").value.trim();
+  if (!key) return keyMsg("먼저 API 키를 넣어 주세요.", true);
+  keyMsg("모델 목록을 불러오는 중...");
+  try {
+    const r = await fetch(GROQ_URL + "/models", { headers: { "authorization": "Bearer " + key } });
+    const body = await r.json().catch(() => null);
+    if (!r.ok) { const e = groqError(r.status, body); return keyMsg(e.code === "bad_key" ? "키가 올바르지 않아요." : "불러오지 못했어요: " + e.message, true); }
+    // 글을 쓰는 채팅 모델만 (음성·안전검사 등은 빼기)
+    const ids = (body.data || []).filter(m => m.active !== false).map(m => String(m.id))
+      .filter(id => !/whisper|guard|tts|orpheus|playai|embed|compound|safeguard/i.test(id))
+      .sort((a, b) => (GROQ_FALLBACK.includes(b) - GROQ_FALLBACK.includes(a)) || a.localeCompare(b, "en", { numeric: true }));
+    if (!ids.length) return keyMsg("쓸 수 있는 모델이 없어요.", true);
+    fillGModels(ids, getGModel());
     keyMsg(`모델 ${ids.length}개를 불러왔어요. 키도 정상이에요 ✔`);
   } catch (e) { keyMsg("인터넷 연결을 확인해 주세요.", true); }
 };
@@ -1714,9 +1795,25 @@ $("keySave").onclick = () => {
     if (!busy) start();
     return;
   }
+  if (engine === "groq") {
+    const gkey = $("gkeyIn").value.trim();
+    if (!/^gsk_/.test(gkey)) return keyMsg("Groq API 키는 gsk_ 로 시작해요. 다시 확인해 주세요.", true);
+    try {
+      const remember = $("gkeyRemember").checked;
+      localStorage.setItem("aidev.engine", "groq");
+      localStorage.setItem("aidev.gremember", remember ? "1" : "0");
+      localStorage.removeItem("aidev.gkey"); sessionStorage.removeItem("aidev.gkey");
+      (remember ? localStorage : sessionStorage).setItem("aidev.gkey", gkey);
+      localStorage.setItem("aidev.gmodel", $("gmodelSel").value || GROQ_FALLBACK[0]);
+    } catch (_) { return keyMsg("이 브라우저에서는 저장할 수 없어요 (사생활 보호 모드인지 확인).", true); }
+    $("settings").hidden = true; stopOllamaWatch();
+    S.model = getGModel(); render(S);
+    if (!busy) start();
+    return;
+  }
   if (engine === "openai") {
     const okey = $("okeyIn").value.trim();
-    if (!/^sk-/.test(okey) || /^sk-ant-/.test(okey)) return keyMsg(/^sk-ant-/.test(okey) ? "이건 Claude 키예요! 위에서 'Claude API' 를 골라 주세요." : "OpenAI API 키는 보통 sk- 로 시작해요. 다시 확인해 주세요.", true);
+    if (!/^sk-/.test(okey) || /^sk-ant-/.test(okey)) return keyMsg(/^gsk_/.test(okey) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-ant-/.test(okey) ? "이건 Claude 키예요! 위에서 'Claude API' 를 골라 주세요." : "OpenAI API 키는 보통 sk- 로 시작해요. 다시 확인해 주세요.", true);
     try {
       const remember = $("okeyRemember").checked;
       localStorage.setItem("aidev.engine", "openai");
@@ -1732,7 +1829,7 @@ $("keySave").onclick = () => {
   }
   try { localStorage.setItem("aidev.engine", "claude"); } catch (_) {}
   const key = $("keyIn").value.trim();
-  if (!/^sk-ant-/.test(key)) return keyMsg(/^sk-/.test(key) ? "이건 ChatGPT(OpenAI) 키 같아요! 위에서 'ChatGPT API' 를 골라 주세요." : "API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
+  if (!/^sk-ant-/.test(key)) return keyMsg(/^gsk_/.test(key) ? "이건 Groq 키예요! 위에서 'Groq API' 를 골라 주세요." : /^sk-/.test(key) ? "이건 ChatGPT(OpenAI) 키 같아요! 위에서 'ChatGPT API' 를 골라 주세요." : "API 키는 보통 sk-ant- 로 시작해요. 다시 확인해 주세요.", true);
   try {
     const remember = $("keyRemember").checked;
     localStorage.setItem("aidev.remember", remember ? "1" : "0");
@@ -1745,14 +1842,14 @@ $("keySave").onclick = () => {
   if (!busy) start();
 };
 $("keyClear").onclick = () => {
-  const openai = !$("openaiBox").hidden, k = openai ? "aidev.okey" : "aidev.key";
+  const [k, inp] = !$("groqBox").hidden ? ["aidev.gkey", "gkeyIn"] : !$("openaiBox").hidden ? ["aidev.okey", "okeyIn"] : ["aidev.key", "keyIn"];
   try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {}
-  $(openai ? "okeyIn" : "keyIn").value = ""; keyMsg("키를 지웠어요.");
+  $(inp).value = ""; keyMsg("키를 지웠어요.");
 };
 
 /* ── 시작 ── */
 downloads = null;
-S.model = getEngine() === "ollama" ? getOllamaModel() : getEngine() === "openai" ? getOModel() : getModel();
+S.model = getEngine() === "ollama" ? getOllamaModel() : getEngine() === "openai" ? getOModel() : getEngine() === "groq" ? getGModel() : getModel();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 if (configured()) start(); else $("welcome").hidden = false;
 
